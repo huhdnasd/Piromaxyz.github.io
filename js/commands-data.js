@@ -159,6 +159,15 @@ export const COMMANDS = [
   "options": []
  },
  {
+  "name": "redeem",
+  "aliases": [],
+  "desc": "Turn on Premium here with a game pass you bought",
+  "usage": "",
+  "category": "General",
+  "level": "Admin",
+  "options": []
+ },
+ {
   "name": "setplan",
   "aliases": [],
   "desc": "Change a server's plan, or list every server's plan. Only for whoever runs the bot",
@@ -1212,6 +1221,282 @@ export const COMMANDS = [
   ]
  },
  {
+  "name": "activity",
+  "aliases": [],
+  "desc": "Show what someone on staff did this week, or everyone's",
+  "usage": "[user | top]",
+  "category": "Staff",
+  "level": "Staff",
+  "options": [
+   {
+    "name": "user",
+    "desc": "Leave empty for your own",
+    "required": false
+   },
+   {
+    "name": "view",
+    "desc": "Or see everyone",
+    "required": false,
+    "choices": [
+     "top"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "quota",
+  "aliases": [],
+  "desc": "Set weekly staff goals. A report is posted every week",
+  "usage": "[messages | tickets | actions | report] [number | off]",
+  "category": "Staff",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "goal",
+    "desc": "Leave empty to see the goals",
+    "required": false,
+    "choices": [
+     "messages",
+     "tickets",
+     "actions",
+     "report"
+    ]
+   },
+   {
+    "name": "number",
+    "desc": "How many a week, or off",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "shift",
+  "aliases": [],
+  "desc": "Start, pause or end your shift, and see hours",
+  "usage": "<start | break | end | status | top>",
+  "category": "Staff",
+  "level": "Staff",
+  "options": [
+   {
+    "name": "action",
+    "desc": "What to do",
+    "required": true,
+    "choices": [
+     "start",
+     "break",
+     "end",
+     "status",
+     "top"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "suspend",
+  "aliases": [],
+  "desc": "Take away someone's staff roles for a set time",
+  "usage": "<user> <length> <reason>",
+  "category": "Staff",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "user",
+    "desc": "Who?",
+    "required": true
+   },
+   {
+    "name": "length",
+    "desc": "Such as 10m, 2h or 1d12h",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "desc": "Why?",
+    "required": true
+   }
+  ]
+ },
+ {
+  "name": "unsuspend",
+  "aliases": [],
+  "desc": "End a suspension early and give the roles back",
+  "usage": "<user>",
+  "category": "Staff",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "user",
+    "desc": "Who?",
+    "required": true
+   }
+  ]
+ },
+ {
+  "name": "apply",
+  "aliases": [],
+  "desc": "Apply to join the staff team",
+  "usage": "",
+  "category": "Staff",
+  "level": "Everyone",
+  "options": []
+ },
+ {
+  "name": "appform",
+  "aliases": [
+   "appforms"
+  ],
+  "desc": "Set up staff application forms, or post the menu here",
+  "usage": "[add | edit | panel] [name]",
+  "category": "Staff",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "action",
+    "desc": "Leave empty to list the forms",
+    "required": false,
+    "choices": [
+     "add",
+     "edit",
+     "panel"
+    ]
+   },
+   {
+    "name": "name",
+    "desc": "The form's name, for add and edit",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "check",
+  "aliases": [],
+  "desc": "Look for warning signs on someone's Roblox account",
+  "usage": "<user>",
+  "category": "Roblox",
+  "level": "Moderator",
+  "options": [
+   {
+    "name": "user",
+    "desc": "A mention, Discord ID or Roblox name",
+    "required": true
+   }
+  ]
+ },
+ {
+  "name": "screening",
+  "aliases": [],
+  "desc": "Choose what background checks look for",
+  "usage": "[age | addgroup | removegroup | auto] [value]",
+  "category": "Roblox",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "setting",
+    "desc": "Leave empty to see them all",
+    "required": false,
+    "choices": [
+     "age",
+     "addgroup",
+     "removegroup",
+     "auto"
+    ]
+   },
+   {
+    "name": "value",
+    "desc": "Days, a Roblox group ID or link, or on/off",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "punishments",
+  "aliases": [],
+  "desc": "Punish people automatically when they reach a number of warnings",
+  "usage": "[add | remove] [warnings] [mute | kick | ban | tempban] [length]",
+  "category": "Moderation",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "change",
+    "desc": "Leave empty to see the rules",
+    "required": false,
+    "choices": [
+     "add",
+     "remove"
+    ]
+   },
+   {
+    "name": "warnings",
+    "desc": "How many warnings",
+    "required": false
+   },
+   {
+    "name": "action",
+    "desc": "What happens",
+    "required": false,
+    "choices": [
+     "mute",
+     "kick",
+     "ban",
+     "tempban"
+    ]
+   },
+   {
+    "name": "length",
+    "desc": "For mute and tempban, such as 1h or 7d",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "giveaway",
+  "aliases": [
+   "gw"
+  ],
+  "desc": "Run a giveaway, pick winners early or reroll one",
+  "usage": "<start | end | reroll | list> [length | number] [winners] [@role] [prize]",
+  "category": "General",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "action",
+    "desc": "What to do",
+    "required": true,
+    "choices": [
+     "start",
+     "end",
+     "reroll",
+     "list"
+    ]
+   },
+   {
+    "name": "prize",
+    "desc": "For start: what they win",
+    "required": false
+   },
+   {
+    "name": "length",
+    "desc": "For start: such as 1h or 7d",
+    "required": false
+   },
+   {
+    "name": "winners",
+    "desc": "For start: how many winners. 1 if empty",
+    "required": false
+   },
+   {
+    "name": "role",
+    "desc": "For start: a role people need to enter",
+    "required": false
+   },
+   {
+    "name": "number",
+    "desc": "For end and reroll: the giveaway number",
+    "required": false
+   }
+  ]
+ },
+ {
   "name": "ticket",
   "aliases": [
    "new"
@@ -1440,6 +1725,52 @@ export const COMMANDS = [
   "options": []
  },
  {
+  "name": "reply",
+  "aliases": [],
+  "desc": "Send a saved reply in this ticket",
+  "usage": "<name>",
+  "category": "Tickets",
+  "level": "Staff",
+  "options": [
+   {
+    "name": "name",
+    "desc": "Name",
+    "required": true
+   }
+  ]
+ },
+ {
+  "name": "savedreply",
+  "aliases": [
+   "savedreplies"
+  ],
+  "desc": "Save answers that staff can send in tickets with one command",
+  "usage": "[add | remove] [name] [text]",
+  "category": "Tickets",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "action",
+    "desc": "Leave empty to list them",
+    "required": false,
+    "choices": [
+     "add",
+     "remove"
+    ]
+   },
+   {
+    "name": "name",
+    "desc": "One word",
+    "required": false
+   },
+   {
+    "name": "text",
+    "desc": "The reply, for add",
+    "required": false
+   }
+  ]
+ },
+ {
   "name": "tickets",
   "aliases": [],
   "desc": "List open tickets",
@@ -1551,6 +1882,11 @@ export const SETTINGS = [
   "desc": "Given to staff on leave"
  },
  {
+  "key": "shiftrole",
+  "kind": "role",
+  "desc": "Given to staff while they're on shift. Needs Premium"
+ },
+ {
   "key": "nickname",
   "kind": "text",
   "desc": "Nickname format: {roblox-name}, {display-name}, {group-rank}, {discord-name}"
@@ -1578,7 +1914,12 @@ export const SETTINGS = [
  {
   "key": "stafflog",
   "kind": "channel",
-  "desc": "Rank changes, join requests and leave"
+  "desc": "Rank changes, join requests, leave, shifts and weekly activity"
+ },
+ {
+  "key": "checklog",
+  "kind": "channel",
+  "desc": "Automatic background check alerts"
  },
  {
   "key": "promotions",
