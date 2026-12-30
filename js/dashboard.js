@@ -35,9 +35,9 @@ async function http(path, body) {
 const bot = (method, params = {}) => http("/api/bot", { method, params: { guildId, ...params } });
 
 /** Runs a bot command. Throws with the bot's own explanation when it refuses. */
-async function run(command, options = {}, channelId) {
+async function run(command, options = {}, channelId, ping) {
     const clean = Object.fromEntries(Object.entries(options).filter(([, v]) => v !== "" && v !== undefined && v !== null));
-    const result = await bot("run", { command, options: clean, ...(channelId && { channelId }) });
+    const result = await bot("run", { command, options: clean, ...(channelId && { channelId }), ...(ping && { ping }) });
     const text = result.replies.map((r) => r.embeds.map((e) => e.description ?? e.title).join(" ") || r.content).join(" ").replace(/\*\*|`/g, "")
         .replace(/<(@&|@|#)(\d+)>/g, (_, kind, id) => ({ "@": id === session.user.id ? session.user.username : "that member", "@&": names().roles[id] ?? "that role", "#": `#${names().channels[id] ?? "that channel"}` })[kind]);
     if (!result.ok) throw new Error(text || "The bot couldn't do that.");
@@ -275,26 +275,32 @@ const PAGES = {
         const heading = h("input", { id: "a-title", type: "text", maxlength: 200 });
         const text = h("textarea", { id: "a-text", rows: 7, maxlength: 1900, required: true });
         const titleField = h("div", { class: "field" }, h("label", { for: "a-title" }, "Title"), heading);
+        const ping = h("select", { id: "a-ping" }, h("option", { value: "" }, "Nobody"), h("option", { value: "everyone" }, "@everyone"), h("option", { value: "here" }, "@here (people online now)"),
+            h("optgroup", { label: "A role" }, kit.roles.filter((r) => !r.managed).map((r) => h("option", { value: r.id }, `@${r.name}`))));
+        const pingName = () => (ping.value === "here" ? "@here" : ping.selectedOptions[0].textContent);
         const preview = h("div", { class: "discord" });
         const show = () => {
+            send.textContent = ping.value ? `Post and ping ${pingName()}` : "Post message";
             titleField.hidden = !useEmbed.checked;
             heading.required = useEmbed.checked;
             const body = text.value || "Your message shows up here.";
-            preview.replaceChildren(h("div", { style: "padding:20px" }, h("div", { class: "message" }, h("div", { class: "face" }, h("img", { src: "assets/icon.svg", alt: "" })), h("div", {}, h("header", {}, "Piroma", h("span", { class: "app-tag" }, "APP")), useEmbed.checked ? embedView({ title: heading.value || "Your title", description: body }, names()) : h("div", { style: "white-space:pre-line" }, body)))));
+            preview.replaceChildren(h("div", { style: "padding:20px" }, h("div", { class: "message" }, h("div", { class: "face" }, h("img", { src: "assets/icon.svg", alt: "" })), h("div", {}, h("header", {}, "Piroma", h("span", { class: "app-tag" }, "APP")), ping.value && h("div", {}, h("span", { class: "mention" }, pingName())), useEmbed.checked ? embedView({ title: heading.value || "Your title", description: body }, names()) : h("div", { style: "white-space:pre-line" }, body)))));
         };
         const send = h("button", { class: "btn primary", type: "submit" }, "Post message");
         const form = h("form", { class: "box", oninput: show, onsubmit: async (event) => {
             event.preventDefault();
             send.disabled = true;
             try {
-                await run(useEmbed.checked ? "embed" : "say", { channel: where.value, text: text.value, ...(useEmbed.checked && { title: heading.value.replace(/\|/g, "/") }) }, where.value);
+                await run(useEmbed.checked ? "embed" : "say", { channel: where.value, text: text.value, ...(useEmbed.checked && { title: heading.value.replace(/\|/g, "/") }) }, where.value, ping.value);
                 toast("Posted.");
                 text.value = "";
                 heading.value = "";
+                ping.value = "";
                 show();
             } catch (error) { toast(error.message, true); }
             send.disabled = false;
-        } }, h("div", { class: "field" }, h("label", { for: "a-where" }, "Channel"), where), h("label", { class: "check" }, useEmbed, "Use an embed with a title"), titleField, h("div", { class: "field" }, h("label", { for: "a-text" }, "Message"), text), h("div", {}, send));
+        } }, h("div", { class: "field" }, h("label", { for: "a-where" }, "Channel"), where), h("label", { class: "check" }, useEmbed, "Use an embed with a title"), titleField, h("div", { class: "field" }, h("label", { for: "a-text" }, "Message"), text),
+            kit.canPing && h("div", { class: "field" }, h("label", { for: "a-ping" }, "Who to ping"), ping, h("small", { class: "muted" }, "Typing @everyone or a role in the message doesn't notify anyone. Choose it here instead.")), h("div", {}, send));
         show();
         return [title("Announce"), h("p", { class: "muted" }, "Post as Piroma. The server log records who sent it."), h("div", { class: "two" }, form, h("div", { class: "stack" }, h("h2", {}, "Preview"), preview))];
     } },
