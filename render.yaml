@@ -3,10 +3,13 @@ services:
     name: piroma-bot-dashboard-api
     runtime: node
     plan: free
+    region: virginia
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /healthz
+    domains:
+      - api.piroma.xyz
     autoDeploy: false
     envVars:
       - key: NODE_ENV
@@ -14,22 +17,20 @@ services:
       - key: PUBLIC_ORIGIN
         value: https://piroma.xyz
       - key: API_PUBLIC_URL
-        sync: false
+        value: https://api.piroma.xyz
       - key: DISCORD_CLIENT_ID
-        sync: false
+        value: "1563757670849056899"
       - key: DISCORD_CLIENT_SECRET
         sync: false
       - key: OWNER_DISCORD_ID
         sync: false
       - key: SESSION_SECRET
-        sync: false
+        generateValue: true
       - key: BOT_CONNECTION_SECRET
         sync: false
       - key: SUPABASE_URL
-        sync: false
+        value: https://rjzdugwsugniicldcphz.supabase.co
       - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: APPROVED_GUILD_IDS
         sync: false
       - key: BOT_LOG_RETENTION_DAYS
         value: "30"

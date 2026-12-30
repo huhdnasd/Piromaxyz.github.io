@@ -51,6 +51,15 @@ revoke all on public.bot_dashboard_settings from anon, authenticated;
 revoke all on public.bot_dashboard_logs from anon, authenticated;
 revoke all on public.bot_dashboard_commands from anon, authenticated;
 
+-- Supabase no longer gives new tables API access by default. Only the backend's key gets it.
+grant select, insert, update, delete on
+    public.bot_dashboard_status,
+    public.bot_dashboard_guilds,
+    public.bot_dashboard_settings,
+    public.bot_dashboard_logs,
+    public.bot_dashboard_commands
+to service_role;
+
 insert into public.bot_dashboard_settings (id, settings)
 values ('primary', '{}'::jsonb)
 on conflict (id) do nothing;

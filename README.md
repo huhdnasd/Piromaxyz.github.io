@@ -24,7 +24,7 @@ The first run adds `DASHBOARD_URL` and `DASHBOARD_SECRET` to the bot's `.env`. R
 ## Put it online so others can sign in
 
 1. In the Discord Developer Portal, open the bot's application and add `https://api.piroma.xyz/auth/discord/callback` as an OAuth2 redirect.
-2. Run `backend/migrations/` in order in the Supabase SQL Editor.
+2. In the Supabase project named in `render.yaml`, run `backend/migrations/001_bot_dashboard.sql` in the SQL Editor. The website settings use a separate project (see below).
 3. Deploy `backend/` with `render.yaml` and fill in the values from `backend/.env.example` in your host's secret settings. Point `api.piroma.xyz` at it.
 4. In the bot's `.env`, set `DASHBOARD_URL=https://api.piroma.xyz` and set `DASHBOARD_SECRET` to the same value as the backend's `BOT_CONNECTION_SECRET`. Restart the bot.
 5. Put the bot's Application ID in `DISCORD_APP_ID` in `js/bot-dashboard-config.js`. Until then, the "Add Piroma" buttons open the support server unless the backend is online to supply it.
