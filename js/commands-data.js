@@ -1524,6 +1524,11 @@ export const SETTINGS = [
   "desc": "Where ticket channels go, unless the ticket type has its own category"
  },
  {
+  "key": "ticketbanner",
+  "kind": "text",
+  "desc": "Picture at the top of tickets: an https link to an image, or none. Default is Piroma's"
+ },
+ {
   "key": "ticketlimit",
   "kind": "number",
   "desc": "Open tickets allowed per person, 1 to 10. Default 1"

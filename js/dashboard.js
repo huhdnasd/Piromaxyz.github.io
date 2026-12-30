@@ -328,7 +328,7 @@ const PAGES = {
             const old = s.kind === "duration" && s.value ? duration(s.value) : s.value ?? "";
             const input = s.kind === "role" ? roleSelect(id, false, old, "Not set") : s.kind === "channel" ? channelSelect(id, false, old, kit.channels, "Not set") : s.kind === "category" ? channelSelect(id, false, old, kit.categories, "Not set")
                 : s.kind === "switch" ? h("select", { id }, [["", "Default (on)"], ["on", "On"], ["off", "Off"]].map(([v, t]) => h("option", { value: v, selected: v === old }, t)))
-                    : s.kind === "number" ? h("input", { id, type: "number", min: 1, max: 10, value: old, placeholder: "1" }) : h("input", { id, type: "text", value: old, placeholder: { prefix: "!", ticketdelete: "1d", ticketautoclose: "Off, or 3d" }[key] ?? "Not set", maxlength: 200 });
+                    : s.kind === "number" ? h("input", { id, type: "number", min: 1, max: 10, value: old, placeholder: "1" }) : h("input", { id, type: "text", value: old, placeholder: { prefix: "!", ticketdelete: "1d", ticketautoclose: "Off, or 3d", ticketbanner: "https://… or none" }[key] ?? "Not set", maxlength: 200 });
             // A role or channel that was deleted, or that you can't see, shouldn't look unset.
             if (old && ["role", "channel", "category"].includes(s.kind) && input.value !== old) input.append(h("option", { value: old, selected: true }, "Deleted or hidden from you"));
             const locked = !data.owner && ["adminrole", "modrole", "staffrole"].includes(key);
