@@ -90,3 +90,27 @@ test("refused, cancelled and forged sign-ins don't start a session", async () =>
     assert.equal((await get("/auth/discord/callback?code=x&state=forged")).status, 400);
     assert.equal(seen.length, count);
 });
+
+test("the Roblox linking page is passed between the visitor and the bot", async () => {
+    reply = { ok: true, result: { status: 200, html: "<p>Link these accounts?</p>", location: null } };
+    const page = await get("/callback?code=abc&state=xyz");
+    assert.equal(page.status, 200);
+    assert.equal(await page.text(), "<p>Link these accounts?</p>");
+    assert.match(page.headers.get("content-security-policy"), /default-src 'none'/);
+    assert.equal(page.headers.get("cache-control"), "no-store");
+    assert.equal(seen.at(-1).method, "verifyPage");
+    assert.deepEqual(seen.at(-1).params, { method: "GET", path: "/callback?code=abc&state=xyz", body: "" });
+
+    const confirm = () => fetch(`${API}/callback/confirm`, { method: "POST", redirect: "manual", headers: { Origin: "null" }, body: new URLSearchParams({ token: "t-1" }) });
+    reply = { ok: true, result: { status: 303, html: "", location: "https://discord.com/channels/1/2" } };
+    const done = await confirm();
+    assert.deepEqual([done.status, done.headers.get("location")], [303, "https://discord.com/channels/1/2"]);
+    assert.equal(seen.at(-1).params.body, "token=t-1");
+    reply.result.location = "https://discord.com.evil.example/";
+    assert.equal((await confirm()).headers.get("location"), null);
+
+    reply = { ok: false, error: "No." };
+    const failed = await get("/callback?code=abc&state=xyz");
+    assert.equal(failed.status, 503);
+    assert.match(await failed.text(), /PIR-802/);
+});

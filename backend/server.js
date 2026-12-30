@@ -137,6 +137,7 @@ const apiLimiter = rateLimit({
     legacyHeaders: false
 });
 app.use("/auth", authLimiter);
+app.use("/callback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: "draft-8", legacyHeaders: false }));
 app.use("/api", apiLimiter);
 
 function cookieAttributes({ maxAge, path = "/", httpOnly = true } = {}) {
@@ -307,6 +308,29 @@ app.get("/auth/discord/callback", asyncRoute(async (request, response) => {
 
     startSession(response, user);
 }));
+
+/**
+ * The page people land on after signing in with Roblox. The bot keeps the sign-in details and
+ * writes the page. This only passes it on, so visitors see Piroma's own address.
+ */
+const verifyPage = asyncRoute(async (request, response) => {
+    let page;
+    try {
+        page = await askBot("verifyPage", { method: request.method, path: request.originalUrl, body: typeof request.body === "string" ? request.body : "" }, "verify");
+    } catch (error) {
+        console.error("Verification page failed:", error.message);
+        page = { status: error.status === 429 ? 429 : 503, html: "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Piroma is offline</title><style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;max-width:26rem;margin:15vh auto;padding:0 1.25rem}</style><h1>Piroma isn't answering</h1><p>Nothing was linked. Wait a few minutes, then press Verify in Discord again.</p><p>Error PIR-802</p></html>" };
+    }
+    if (typeof page.html !== "string" || !Number.isInteger(page.status) || page.status < 200 || page.status > 599) throw new Error("The bot sent an unusable page.");
+    // Only ever send people back to Discord.
+    if (page.location?.startsWith("https://discord.com/")) response.setHeader("Location", page.location);
+    response.status(page.status).set({
+        "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://discord.com; frame-ancestors 'none'; base-uri 'none'"
+    }).send(page.html);
+});
+app.get("/callback", verifyPage);
+app.post("/callback/confirm", express.text({ type: "application/x-www-form-urlencoded", limit: "2kb" }), verifyPage);
 
 app.get("/auth/logout", (_request, response) => response.status(405).json({ error: "Use POST to sign out." }));
 app.post("/auth/logout", requireUser, requireCsrf, (_request, response) => {

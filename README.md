@@ -27,7 +27,8 @@ The first run adds `DASHBOARD_URL` and `DASHBOARD_SECRET` to the bot's `.env`. R
 2. In the Supabase project named in `render.yaml`, run `backend/migrations/001_bot_dashboard.sql` in the SQL Editor. The website settings use the same project (see below).
 3. Deploy `backend/` with `render.yaml` and fill in the values from `backend/.env.example` in your host's secret settings. Point `api.piroma.xyz` at it.
 4. In the bot's `.env`, set `DASHBOARD_URL=https://api.piroma.xyz` and set `DASHBOARD_SECRET` to the same value as the backend's `BOT_CONNECTION_SECRET`. Restart the bot.
-5. Put the bot's Application ID in `DISCORD_APP_ID` in `js/bot-dashboard-config.js`. Until then, the "Add Piroma" buttons open the support server unless the backend is online to supply it.
+5. For Roblox verification, add `https://api.piroma.xyz/callback` as a redirect URL in the Roblox application, and set the bot's `ROBLOX_REDIRECT_URL` to the same address.
+6. Put the bot's Application ID in `DISCORD_APP_ID` in `js/bot-dashboard-config.js`. Until then, the "Add Piroma" buttons open the support server unless the backend is online to supply it.
 
 ## Update the command list
 
