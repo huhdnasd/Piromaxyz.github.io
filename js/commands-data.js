@@ -148,6 +148,42 @@ export const COMMANDS = [
   ]
  },
  {
+  "name": "plan",
+  "aliases": [
+   "premium"
+  ],
+  "desc": "Show this server's plan and what it includes",
+  "usage": "",
+  "category": "General",
+  "level": "Everyone",
+  "options": []
+ },
+ {
+  "name": "setplan",
+  "aliases": [],
+  "desc": "Change a server's plan, or list every server's plan. Only for whoever runs the bot",
+  "usage": "[server id] [free | premium | premium+]",
+  "category": "General",
+  "level": "Bot host",
+  "options": [
+   {
+    "name": "server_id",
+    "desc": "From /plan in their server. Leave empty to list every server",
+    "required": false
+   },
+   {
+    "name": "plan",
+    "desc": "Their new plan",
+    "required": false,
+    "choices": [
+     "free",
+     "premium",
+     "premium+"
+    ]
+   }
+  ]
+ },
+ {
   "name": "access",
   "aliases": [
    "permissions",

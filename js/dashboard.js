@@ -62,6 +62,8 @@ const names = (people = {}) => ({
 const btn = (text, onclick, kind = "quiet") => h("button", { class: `btn small ${kind}`, type: "button", onclick }, text);
 const table = (heads, rows, empty) => (rows.length ? h("div", { class: "table-wrap", tabindex: "0" }, h("table", {}, h("thead", {}, h("tr", {}, heads.map((t) => h("th", { scope: "col" }, t || h("span", { class: "sr-only" }, "Actions"))))), h("tbody", {}, rows))) : h("p", { class: "empty" }, empty));
 const row = (...cells) => h("tr", {}, cells.map((c) => (c instanceof HTMLTableCellElement ? c : h("td", {}, c))));
+/** Says which plan a page needs, or nothing when this server has it. */
+const planNote = (feature, text) => kit.locked?.[feature] && h("div", { class: "box plan-note" }, h("p", {}, h("b", {}, `${kit.locked[feature]} feature. `), text), h("a", { class: "btn small primary", href: "premium.html" }, "See plans"));
 const title = (text, ...extra) => h("div", { class: "row spread" }, h("h1", {}, text), h("div", { class: "row" }, extra));
 
 function duration(ms) {
@@ -205,6 +207,8 @@ const PAGES = {
         const left = data.setup?.filter((s) => !s.done) ?? [];
         return [title(data.name, can("warn") && btn("Warn", () => openCommand("warn", { heading: "Warn someone" })), can("mute") && btn("Mute", () => openCommand("mute", { heading: "Mute someone" })), can("ban") && btn("Ban", () => openCommand("ban", { heading: "Ban someone" }))),
             h("div", { class: "numbers" }, numbers.map(([label, n]) => h("div", {}, h("strong", {}, n), h("span", {}, label)))),
+            data.plan && h("section", { class: "box" }, h("div", { class: "row spread" }, h("h2", {}, `Plan: ${data.plan.name}`), data.plan.features.some((f) => !f.on) && h("a", { class: "btn small quiet", href: "premium.html" }, "See plans")),
+                h("ul", { class: "plan-list" }, data.plan.features.map((f) => h("li", { class: f.on ? "on" : "" }, f.name, !f.on && h("span", { class: "tag" }, f.plan)))), h("p", { class: "muted" }, "Server ID: ", h("code", {}, guildId), ". Include it when you buy a plan.")),
             left.length > 0 && h("section", { class: "box" }, h("div", { class: "row spread" }, h("h2", {}, "Finish setting up"), h("a", { class: "btn small primary", href: `#/${guildId}/settings` }, "Open settings")), h("ul", { class: "todo" }, left.map((s) => h("li", {}, h("b", {}, SETTING_NAMES[s.key] ?? s.key), `: ${s.desc}`)))),
             data.cases && h("div", { class: "two" }, h("section", { class: "box" }, h("h2", {}, "Moderation, last 30 days"), activityChart(data.cases.days)),
                 h("section", { class: "box" }, h("h2", {}, "By type"), Object.keys(data.cases.types).length ? h("ul", { class: "lines" }, Object.entries(data.cases.types).sort((a, b) => b[1] - a[1]).map(([type, n]) => h("li", {}, type, h("strong", {}, n)))) : h("p", { class: "muted" }, "No cases in the last 30 days."))),
@@ -306,6 +310,7 @@ const PAGES = {
             } catch (error) { toast(error.message, true); }
             send.disabled = false;
         } }, h("div", { class: "field" }, h("label", { for: "a-where" }, "Channel"), where), h("label", { class: "check" }, useEmbed, "Use an embed with a title"), titleField, h("div", { class: "field" }, h("label", { for: "a-text" }, "Message"), text),
+            kit.locked?.pings && h("p", { class: "muted" }, `Pinging people from here needs ${kit.locked.pings}. `, h("a", { href: "premium.html" }, "See plans")),
             kit.canPing && h("div", { class: "field" }, h("label", { for: "a-ping" }, "Who to ping"), ping, h("small", { class: "muted" }, "Typing @everyone or a role in the message doesn't notify anyone. Choose it here instead.")), h("div", {}, send));
         show();
         return [title("Announce"), h("p", { class: "muted" }, "Post as Piroma. The server log records who sent it."), h("div", { class: "two" }, form, h("div", { class: "stack" }, h("h2", {}, "Preview"), preview))];
@@ -327,7 +332,9 @@ const PAGES = {
             // A role or channel that was deleted, or that you can't see, shouldn't look unset.
             if (old && ["role", "channel", "category"].includes(s.kind) && input.value !== old) input.append(h("option", { value: old, selected: true }, "Deleted or hidden from you"));
             const locked = !data.owner && ["adminrole", "modrole", "staffrole"].includes(key);
-            input.disabled = locked;
+            // Without the right plan it can still be cleared, so only an empty one is closed off.
+            const plan = key === "ticketautoclose" && kit.locked?.autoclose;
+            input.disabled = locked || Boolean(plan && !old);
             const problem = h("p", { class: "problem", role: "alert", hidden: true });
             input.addEventListener("input", () => {
                 if (input.value.trim() === String(old)) changed.delete(key); else changed.set(key, { value: input.value.trim(), problem, kind: s.kind });
@@ -335,7 +342,7 @@ const PAGES = {
                 bar.hidden = !changed.size;
                 count.textContent = `${changed.size} unsaved ${changed.size === 1 ? "change" : "changes"}`;
             });
-            return h("div", { class: "setting" }, h("label", { for: id }, SETTING_NAMES[key] ?? key, h("small", {}, locked ? "Only the server owner can change this." : `${s.desc}.`)), input, problem);
+            return h("div", { class: "setting" }, h("label", { for: id }, SETTING_NAMES[key] ?? key, h("small", {}, locked ? "Only the server owner can change this." : plan ? `${plan} feature. ${old ? "This is saved but not running." : "Closes tickets that go quiet."}` : `${s.desc}.`)), input, problem);
         })));
         const count = h("span", { role: "status" });
         const save = h("button", { class: "btn small primary", type: "button", onclick: async () => {
@@ -355,20 +362,22 @@ const PAGES = {
     automod: { label: "Automod", show: () => can("automod"), async draw() {
         const { automod: rules } = await bot("settings");
         if (!rules) throw new Error("You need access to the config command to see these rules. (PIR-101)");
-        const flip = (key, label, about) => h("div", { class: "setting" }, h("label", { for: `am-${key}` }, label, h("small", {}, about)), h("select", { id: `am-${key}`, onchange: ({ target }) => quick(target, "automod", { rule: key, value: target.value }) }, ["on", "off"].map((v) => h("option", { value: v, selected: (v === "on") === rules[key] }, v === "on" ? "On" : "Off"))));
+        const closed = Boolean(kit.locked?.automod);
+        const flip = (key, label, about) => h("div", { class: "setting" }, h("label", { for: `am-${key}` }, label, h("small", {}, about)), h("select", { id: `am-${key}`, disabled: closed && !rules[key], onchange: ({ target }) => quick(target, "automod", { rule: key, value: target.value }) }, ["on", "off"].map((v) => h("option", { value: v, selected: (v === "on") === rules[key] }, v === "on" ? "On" : "Off"))));
         const word = h("input", { type: "text", "aria-label": "Word or phrase to block", placeholder: "Add a word or phrase", maxlength: 60, required: true });
-        return [title("Automod"), h("p", { class: "muted" }, "Staff are exempt from all of these."), h("section", { class: "box", style: "gap:0" }, flip("invites", "Remove server invites", "Links to other Discord servers."), flip("spam", "Stop spam", "Six messages in five seconds. The member is muted for five minutes."),
-            h("div", { class: "setting" }, h("label", { for: "am-mentions" }, "Limit mentions", h("small", {}, "Removes messages with this many mentions or more.")), h("select", { id: "am-mentions", onchange: ({ target }) => quick(target, "automod", { rule: "mentions", value: target.value }) }, h("option", { value: "off" }, "Off"), [...new Set([2, 3, 4, 5, 8, 10, 15, 20, rules.mentions])].filter(Boolean).sort((a, b) => a - b).map((n) => h("option", { value: n, selected: n === rules.mentions }, `${n} mentions`))))),
+        return [title("Automod"), h("p", { class: "muted" }, "Staff are exempt from all of these."), planNote("automod", "Rules you’ve set are kept, but none are running. You can still turn them off."), h("section", { class: "box", style: "gap:0" }, flip("invites", "Remove server invites", "Links to other Discord servers."), flip("spam", "Stop spam", "Six messages in five seconds. The member is muted for five minutes."),
+            h("div", { class: "setting" }, h("label", { for: "am-mentions" }, "Limit mentions", h("small", {}, "Removes messages with this many mentions or more.")), h("select", { id: "am-mentions", disabled: closed && !rules.mentions, onchange: ({ target }) => quick(target, "automod", { rule: "mentions", value: target.value }) }, h("option", { value: "off" }, "Off"), [...new Set([2, 3, 4, 5, 8, 10, 15, 20, rules.mentions])].filter(Boolean).sort((a, b) => a - b).map((n) => h("option", { value: n, selected: n === rules.mentions }, `${n} mentions`))))),
         h("section", { class: "box" }, h("h2", {}, "Blocked words"), rules.words.length ? h("div", { class: "words" }, rules.words.map((w) => h("span", { class: "tag" }, w, h("button", { type: "button", "aria-label": `Unblock ${w}`, onclick: ({ currentTarget }) => quick(currentTarget, "automod", { rule: "words", value: `remove ${w}` }) }, "×")))) : h("p", { class: "muted" }, "No words are blocked."),
-            h("form", { class: "filters", onsubmit: (event) => { event.preventDefault(); quick(event.submitter, "automod", { rule: "words", value: `add ${word.value}` }); } }, word, h("button", { class: "btn", type: "submit" }, "Block word")))];
+            !closed && h("form", { class: "filters", onsubmit: (event) => { event.preventDefault(); quick(event.submitter, "automod", { rule: "words", value: `add ${word.value}` }); } }, word, h("button", { class: "btn", type: "submit" }, "Block word")))];
     } },
 
     roblox: { label: "Roblox", show: () => can("binds") && can("config"), async draw() {
         const { binds } = await bot("settings");
         const roles = names().roles;
         return [title("Roblox", [["bind", "Add a bind"], ["bindall", "Match every rank"], ["setgroup", "Set group"], ["verifypanel", "Post verify panel"], ["updateall", "Sync everyone"]].filter(([n]) => can(n)).map(([n, label]) => btn(label, () => openCommand(n, { heading: label })))),
+            planNote("ranking", "Promoting, demoting and setting Roblox group ranks. Verification and matching ranks to roles are free."),
             h("section", { class: "box" }, h("h2", {}, "Ranks and roles"), table(["Group", "Rank", "Discord role", ""], binds.map((b) => row(b.group_id, b.min_rank === b.max_rank ? b.min_rank : `${b.min_rank} to ${b.max_rank}`, roles[b.role_id] ?? "Deleted role", h("div", { class: "acts" }, can("unbind") && btn("Remove", () => openCommand("unbind", { heading: `Remove bind #${b.id}`, preset: { bind_id: String(b.id) } }))))), "No ranks are matched to roles yet. Set your group first, then match every rank.")),
-            h("section", { class: "box" }, h("h2", {}, "Look someone up"), h("div", { class: "row" }, [["roblox", "Roblox profile"], ["reverse", "Find their Discord"], ["joinrequests", "Join requests"], ["setrank", "Set a rank"], ["update", "Sync one member"]].filter(([n]) => can(n)).map(([n, label]) => btn(label, () => openCommand(n, { heading: label })))))];
+            h("section", { class: "box" }, h("h2", {}, "Look someone up"), h("div", { class: "row" }, [["roblox", "Roblox profile"], ["reverse", "Find their Discord"], ["joinrequests", "Join requests"], ["setrank", "Set a rank"], ["update", "Sync one member"]].filter(([n]) => can(n) && !(n === "setrank" && kit.locked?.ranking)).map(([n, label]) => btn(label, () => openCommand(n, { heading: label })))))];
     } },
 
     access: { label: "Access", show: (server) => server.level === "Owner", async draw() {
@@ -417,9 +426,9 @@ const PAGES = {
             dialog.showModal();
         };
         return [title("Team"), h("p", { class: "muted" }, "Give people access to this dashboard without giving them a staff role. It only counts here, not in Discord. Anyone with a staff, moderator or admin role already has access."),
-            form,
+            planNote("team", "People you’ve added are kept, but their access is paused.") ?? form,
             h("section", { class: "box" }, h("h2", {}, "People you’ve added"), table(["Who", "Level", "Added by", "When", ""], data.team.map((t) => row(person(data.people, t.user_id),
-                t.active ? levels({ "aria-label": `Level for ${nameOf(data.people, t.user_id)}`, onchange: ({ target }) => save(t.user_id, Number(target.value), "Level changed.") }, t.level) : h("span", { class: "tag warn" }, "Left the server, no access"),
+                t.active && kit.locked?.team ? h("span", { class: "tag warn" }, `${LEVELS[t.level]}, paused`) : t.active ? levels({ "aria-label": `Level for ${nameOf(data.people, t.user_id)}`, onchange: ({ target }) => save(t.user_id, Number(target.value), "Level changed.") }, t.level) : h("span", { class: "tag warn" }, "Left the server, no access"),
                 person(data.people, t.added_by), when(t.created), h("div", { class: "acts" }, btn("Remove", () => remove(t))))), "Nobody yet. Add someone above and they can sign in with Discord.")),
             h("p", { class: "muted" }, "Discord’s role order still applies: nobody can warn, mute or ban someone whose highest role is level with theirs or above it. Only you can change the team.")];
     } },
