@@ -69,6 +69,7 @@ export function startDemo(root) {
         help: () => reply({ title: "Piroma commands", description: "Use `/help <command>` for details.", fields: Object.entries(Object.groupBy?.(COMMANDS, (c) => c.category) ?? {}).map(([name, items]) => ({ name, value: items.map((c) => `\`${c.name}\``).join(" ") })) })
     };
 
+    const mark = (c) => (c?.slash === false ? "!" : "/");
     const run = (line) => {
         const text = line.trim();
         if (!text) return;
@@ -78,16 +79,16 @@ export function startDemo(root) {
         const command = COMMANDS.find((c) => c.name === name.toLowerCase() || c.aliases.includes(name.toLowerCase()));
         if (!command) bad(`Piroma doesn't have that command. Try \`/help\`.`);
         else if (ACTIONS[command.name]) ACTIONS[command.name](args);
-        else reply({ title: `/${command.name}`, description: `${command.desc}\n\n\`/${command.name}${command.usage ? ` ${command.usage}` : ""}\``, fields: [{ name: "In this demo", value: "This one isn't acted out here, but it works in a real server." }] });
+        else reply({ title: `${mark(command)}${command.name}`, description: `${command.desc}\n\n\`${mark(command)}${command.name}${command.usage ? ` ${command.usage}` : ""}\``, fields: [{ name: "In this demo", value: "This one isn't acted out here, but it works in a real server." }] });
     };
 
-    const pick = (name) => { input.value = `/${name} `; menu.hidden = true; input.focus(); };
+    const pick = (name) => { input.value = `${mark(COMMANDS.find((c) => c.name === name))}${name} `; menu.hidden = true; input.focus(); };
     const suggest = () => {
         const typed = /^[/!](\S*)$/.exec(input.value)?.[1]?.toLowerCase();
         const found = typed === undefined ? [] : COMMANDS.filter((c) => c.name.startsWith(typed)).slice(0, 40);
         menu.hidden = !found.length;
         choice = 0;
-        menu.replaceChildren(...found.map((c, i) => h("button", { type: "button", tabindex: "-1", "aria-selected": String(i === 0), onclick: () => pick(c.name) }, h("b", {}, `/${c.name}`), h("span", {}, c.desc))));
+        menu.replaceChildren(...found.map((c, i) => h("button", { type: "button", tabindex: "-1", "aria-selected": String(i === 0), onclick: () => pick(c.name) }, h("b", {}, `${mark(c)}${c.name}`), h("span", {}, c.desc))));
     };
     input.addEventListener("input", suggest);
     input.addEventListener("blur", () => setTimeout(() => { menu.hidden = true; }, 150));
