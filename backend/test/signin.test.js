@@ -114,3 +114,9 @@ test("the Roblox linking page is passed between the visitor and the bot", async 
     assert.equal(failed.status, 503);
     assert.match(await failed.text(), /PIR-802/);
 });
+
+test("opening the address by itself leads to the website", async () => {
+    const home = await get("/");
+    assert.equal(home.status, 302);
+    assert.equal(new URL(home.headers.get("location")).origin, SITE);
+});

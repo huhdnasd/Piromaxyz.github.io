@@ -245,6 +245,8 @@ function askBot(method, params, userId) {
 }
 
 app.get("/healthz", (_request, response) => response.json({ status: "ok" }));
+// People who open this address by itself want the website. Local mode serves the website here.
+if (!isLocal) app.get("/", (_request, response) => response.redirect(302, config.publicOrigin));
 
 function startSession(response, user) {
     const session = {
