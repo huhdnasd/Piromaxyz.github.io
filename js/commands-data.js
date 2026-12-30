@@ -188,8 +188,8 @@ export const COMMANDS = [
   "aliases": [
    "customise"
   ],
-  "desc": "Change how your ticket menu, tickets and verification panel look",
-  "usage": "[ticketpanel | ticket | verifypanel]",
+  "desc": "Change how your panels, tickets and welcome messages look",
+  "usage": "[ticketpanel | ticket | welcome | goodbye | verifypanel]",
   "category": "General",
   "level": "Admin",
   "options": [
@@ -200,7 +200,57 @@ export const COMMANDS = [
     "choices": [
      "ticketpanel",
      "ticket",
+     "welcome",
+     "goodbye",
      "verifypanel"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "welcome",
+  "aliases": [],
+  "desc": "Post a message when someone joins",
+  "usage": "[#channel | test | off]",
+  "category": "General",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "channel",
+    "desc": "Where to post it. Leave empty to see what's set",
+    "required": false
+   },
+   {
+    "name": "action",
+    "desc": "Send yourself a test, or turn it off",
+    "required": false,
+    "choices": [
+     "test",
+     "off"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "goodbye",
+  "aliases": [],
+  "desc": "Post a message when someone leaves",
+  "usage": "[#channel | test | off]",
+  "category": "General",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "channel",
+    "desc": "Where to post it. Leave empty to see what's set",
+    "required": false
+   },
+   {
+    "name": "action",
+    "desc": "Send yourself a test, or turn it off",
+    "required": false,
+    "choices": [
+     "test",
+     "off"
     ]
    }
   ]
@@ -1504,6 +1554,16 @@ export const SETTINGS = [
   "key": "nickname",
   "kind": "text",
   "desc": "Nickname format: {roblox-name}, {display-name}, {group-rank}, {discord-name}"
+ },
+ {
+  "key": "welcomechannel",
+  "kind": "channel",
+  "desc": "Where to welcome people who join. Off until you pick one"
+ },
+ {
+  "key": "goodbyechannel",
+  "kind": "channel",
+  "desc": "Where to say who left. Off until you pick one"
  },
  {
   "key": "modlog",

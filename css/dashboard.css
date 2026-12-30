@@ -105,5 +105,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .card button.stop { background: #c4323a; }
 .discord-row { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
 .discord-row button { flex: none; max-width: 45%; overflow-wrap: anywhere; }
+.discord-row.top { align-items: flex-start; }
+.card .discord-avatar { flex: none; width: 72px; height: 72px; object-fit: cover; }
 .discord-pick { padding: 10px 12px; border-radius: 6px; background: #1e1f22; color: #a9aeb6; }
 @media (max-width: 980px) { .two.even { grid-template-columns: minmax(0, 1fr); } .two.even > .stack { position: static; } }

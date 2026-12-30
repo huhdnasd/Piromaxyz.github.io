@@ -12,7 +12,7 @@ let servers = [];
 let guildId = "";
 let kit; // Commands, channels and roles for the open server.
 let drawing = 0;
-const SETTING_NAMES = { adminrole: "Admin role", modrole: "Moderator role", staffrole: "Staff role", modlog: "Moderation log", serverlog: "Server log", stafflog: "Staff log", ticketlog: "Ticket transcripts", promotions: "Promotion posts", infractions: "Infraction posts", loachannel: "Leave requests", ticketcategory: "Ticket category", ticketlimit: "Tickets per person", ticketping: "Ping support roles", ticketautoclose: "Close quiet tickets", ticketdelete: "Delete closed tickets", verifiedrole: "Verified role", unverifiedrole: "Unverified role", loarole: "On leave role", nickname: "Nickname format", prefix: "Command prefix" };
+const SETTING_NAMES = { adminrole: "Admin role", modrole: "Moderator role", staffrole: "Staff role", modlog: "Moderation log", serverlog: "Server log", stafflog: "Staff log", ticketlog: "Ticket transcripts", promotions: "Promotion posts", infractions: "Infraction posts", loachannel: "Leave requests", ticketcategory: "Ticket category", ticketlimit: "Tickets per person", ticketping: "Ping support roles", ticketautoclose: "Close quiet tickets", ticketdelete: "Delete closed tickets", welcomechannel: "Welcome channel", goodbyechannel: "Goodbye channel", verifiedrole: "Verified role", unverifiedrole: "Unverified role", loarole: "On leave role", nickname: "Nickname format", prefix: "Command prefix" };
 
 /* ---- Talking to the API ---- */
 /** Codes for answers that arrive without one, such as from the rate limiter. The bot's ERRORS.md explains them all. */
@@ -318,12 +318,13 @@ const PAGES = {
 
     customize: { label: "Customize", show: () => kit.looks === true, async draw() {
         const data = await bot("looks");
-        const HINTS = { ticketpanel: "The message people press to open a ticket.", ticket: "The card at the top of each new ticket. A ticket type’s own opening message replaces the text here.", verifypanel: "The message people press to link their Roblox account." };
+        const HINTS = { ticketpanel: "The message people press to open a ticket.", ticket: "The card at the top of each new ticket. A ticket type’s own opening message replaces the text here.", verifypanel: "The message people press to link their Roblox account.", welcome: "Posted when someone joins. Off until you choose a channel.", goodbye: "Posted when someone leaves. Off until you choose a channel." };
+        const greets = (name) => name === "welcome" || name === "goodbye";
         const LABELS = { title: "Title", text: "Text", button: "Button", footer: "Small text at the bottom", color: "Color", picture: "Picture" };
         const drafts = Object.fromEntries(data.looks.map((l) => [l.name, { ...l.defaults, ...l.saved }]));
         const tabs = h("div", { class: "tabs", role: "group", "aria-label": "What to customize" });
         const body = h("div", {});
-        const fill = (words) => words.replace(/\{server\}/gi, () => data.server).replace(/\{user\}/gi, () => `<@${session.user.id}>`);
+        const fill = (words) => words.replace(/\{server\}/gi, () => data.server).replace(/\{count\}/gi, () => String(data.count ?? "")).replace(/\{user\}/gi, () => `<@${session.user.id}>`);
         const people = names({ [session.user.id]: { name: session.user.username } });
         const fake = (label, tone = "") => h("button", { type: "button", class: tone, disabled: true }, label);
         const rule = () => h("hr", {});
@@ -334,7 +335,8 @@ const PAGES = {
             const middle = look.name === "ticketpanel" ? [cardText(`## ${said("title")}\n${said("text")}`, people), rule(), types.length > 5 ? h("div", { class: "discord-pick" }, "What do you need?")
                 : types.map((t) => h("div", { class: "discord-row" }, h("div", {}, h("b", {}, /^<a?:/.test(t.emoji ?? "") ? "" : t.emoji && `${t.emoji} `, t.name), t.description && h("div", {}, t.description)), fake(said("button"), "blue")))]
                 : look.name === "ticket" ? [cardText(`## ${types[0].name}\n${said("text")}`, people), rule(), cardText(`### Ticket\n**Status:** Open\n**Handled by:** Nobody yet\n**Priority:** Normal`, people), rule(), h("div", { class: "discord-buttons" }, fake("Claim", "go"), fake("Close", "stop"))]
-                    : [cardText(`## ${said("title")}\n${said("text")}`, people), rule(), h("div", { class: "discord-buttons" }, fake(said("button"), "go"))];
+                    : greets(look.name) ? h("div", { class: "discord-row top" }, cardText(`## ${said("title")}\n${look.name === "goodbye" ? said("text").replaceAll(`<@${session.user.id}>`, `**${session.user.username}**`) : said("text")}`, people), h("img", { class: "discord-avatar", src: session.user.avatar ?? "assets/icon.svg", alt: "" }))
+                        : [cardText(`## ${said("title")}\n${said("text")}`, people), rule(), h("div", { class: "discord-buttons" }, fake(said("button"), "go"))];
             const small = draft.footer.trim() && draft.footer.trim().toLowerCase() !== "none" && cardText(`-# ${fill(draft.footer.trim())}`, people);
             return h("div", { class: "discord" }, h("div", { style: "padding:20px" }, h("div", { class: "message" }, h("div", { class: "face" }, h("img", { src: "assets/icon.svg", alt: "" })), h("div", {}, h("header", {}, "Piroma", h("span", { class: "app-tag" }, "APP")),
                 h("div", { class: "embed card", style: `border-left-color:${draft.color}` }, picture && (/^(https:|assets)/.test(picture) ? h("img", { src: picture, alt: "", referrerpolicy: "no-referrer", onerror: ({ target }) => target.replaceWith(h("p", { class: "fine" }, "That picture didn’t load. Check the link.")) }) : h("p", { class: "fine" }, "Your picture shows here.")), middle, small)))));
@@ -367,10 +369,10 @@ const PAGES = {
                 } catch (error) { problem.textContent = error.message; }
                 save.disabled = false;
             } }, h("p", { class: "muted" }, HINTS[name]), ["title", "text", "button", "footer"].filter((key) => key in look.defaults).map(text),
-                h("small", { class: "muted" }, `Write {server} for your server’s name${name === "ticket" ? ", or {user} for whoever opened the ticket" : ""}. Put ** around words to make them bold.`),
+                h("small", { class: "muted" }, `Write {server} for your server’s name${name === "ticket" ? ", or {user} for whoever opened the ticket" : greets(name) ? `, {user} for ${name === "welcome" ? "a mention of whoever joined" : "the name of whoever left"}, or {count} for your member count` : ""}. Put ** around words to make them bold.`),
                 h("div", { class: "field" }, h("label", { for: "c-color" }, LABELS.color), h("input", { id: "c-color", type: "color", value: draft.color.toLowerCase(), oninput: ({ target }) => { draft.color = target.value; show(); } }), name === "ticket" && h("small", {}, "Low, high and urgent tickets keep their own colors.")),
                 h("div", { class: "field" }, h("label", { for: "c-picture" }, LABELS.picture), mode, link), problem,
-                h("div", { class: "row" }, save, btn("Use Piroma’s own", () => { Object.assign(draft, look.defaults); open(name); toast("Back to Piroma’s own. Save to keep it."); }), can(name) && btn("Post in a channel", () => openCommand(name, { heading: name === "ticketpanel" ? "Post the ticket menu" : "Post the verification panel", after: () => {} }))));
+                h("div", { class: "row" }, save, btn("Use Piroma’s own", () => { Object.assign(draft, look.defaults); open(name); toast("Back to Piroma’s own. Save to keep it."); }), can(name) && btn(greets(name) ? "Choose a channel or test" : "Post in a channel", () => openCommand(name, { heading: { ticketpanel: "Post the ticket menu", verifypanel: "Post the verification panel", welcome: "Welcome channel", goodbye: "Goodbye channel" }[name], after: () => {} }))));
             show();
             body.replaceChildren(h("div", { class: "two even" }, form, h("div", { class: "stack" }, h("h2", {}, "Preview"), shown)));
         }
@@ -382,7 +384,7 @@ const PAGES = {
         const data = await bot("settings");
         const changed = new Map();
         const bar = h("div", { class: "save-bar", hidden: true });
-        const GROUPS = { "Who’s staff": ["adminrole", "modrole", "staffrole"], Logs: ["modlog", "serverlog", "stafflog", "ticketlog", "promotions", "infractions", "loachannel"], Tickets: ["ticketcategory", "ticketlimit", "ticketping", "ticketautoclose", "ticketdelete"], "Members and roles": ["verifiedrole", "unverifiedrole", "loarole", "nickname"], Commands: ["prefix"] };
+        const GROUPS = { "Who’s staff": ["adminrole", "modrole", "staffrole"], Logs: ["modlog", "serverlog", "stafflog", "ticketlog", "promotions", "infractions", "loachannel"], Tickets: ["ticketcategory", "ticketlimit", "ticketping", "ticketautoclose", "ticketdelete"], "Members and roles": ["verifiedrole", "unverifiedrole", "loarole", "nickname"], "Welcome messages": ["welcomechannel", "goodbyechannel"], Commands: ["prefix"] };
         const boxes = Object.entries(GROUPS).map(([group, keys]) => h("section", { class: "box", style: "gap:4px" }, h("h2", { style: "margin-bottom:8px" }, group), keys.map((key) => {
             const s = data.settings.find((x) => x.key === key);
             if (!s) return null;
