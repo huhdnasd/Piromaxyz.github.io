@@ -19,6 +19,8 @@ test("only known requests reach the bot", () => {
     assert.equal(validateRequest({ method: "servers" }).value.changes, false);
     assert.equal(validateRequest({ method: "run", params: { command: "warn" } }).value.changes, true);
     assert.equal(validateRequest({ method: "team" }).value.changes, false);
+    assert.equal(validateRequest({ method: "looks" }).value.changes, false);
+    assert.equal(validateRequest({ method: "setLook", params: { name: "ticketpanel", values: { title: "Help" } } }).value.changes, true);
     assert.equal(validateRequest({ method: "setTeam", params: { memberId: "12345678901234567", level: 1 } }).value.changes, true);
     assert.match(validateRequest({ method: "eval" }).error, /isn't supported/);
     assert.match(validateRequest({ method: "constructor" }).error, /isn't supported/);

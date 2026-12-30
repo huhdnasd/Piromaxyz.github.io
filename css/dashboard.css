@@ -87,3 +87,23 @@ td.num { font-variant-numeric: tabular-nums; }
 .plan-list li .tag { margin-left: auto; }
 .plan-list li.on { color: var(--text); }
 .plan-list li.on::before { content: ""; flex: none; width: 12px; height: 6px; margin: 0 2px 4px; border: solid var(--ok); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+
+/* Customize */
+.two.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.two.even > .stack { position: sticky; top: 20px; }
+.box input[type="color"] { width: 72px; height: 44px; padding: 4px; cursor: pointer; }
+.embed.card { display: grid; gap: 10px; max-width: none; white-space: normal; }
+.card img { width: 100%; border-radius: 8px; }
+.card hr { width: 100%; margin: 2px 0; border: 0; border-top: 1px solid #45474e; }
+.card .h2 { margin-bottom: 4px; color: #f2f3f5; font-size: 1.25rem; font-weight: 700; }
+.card .h3 { color: #f2f3f5; font-size: 1.05rem; font-weight: 700; }
+.card .fine { color: #b5bac1; font-size: 0.84rem; }
+.card .discord-buttons { margin: 0; }
+.card button:disabled { min-height: 34px; padding: 6px 14px; border: 0; border-radius: 6px; background: #4e5058; color: #fff; font: 550 0.9rem/1.2 var(--body); opacity: 1; }
+.card button.blue { background: #4752c4; }
+.card button.go { background: #24804a; }
+.card button.stop { background: #c4323a; }
+.discord-row { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.discord-row button { flex: none; max-width: 45%; overflow-wrap: anywhere; }
+.discord-pick { padding: 10px 12px; border-radius: 6px; background: #1e1f22; color: #a9aeb6; }
+@media (max-width: 980px) { .two.even { grid-template-columns: minmax(0, 1fr); } .two.even > .stack { position: static; } }

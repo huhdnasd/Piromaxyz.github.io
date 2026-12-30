@@ -37,3 +37,9 @@ export function embedView(embed, names) {
         embed.title && h("b", { class: "embed-title" }, rich(embed.title, names)), rich(embed.description, names),
         embed.fields?.length ? h("dl", {}, embed.fields.map((f) => h("div", { class: f.inline ? "" : "wide" }, h("dt", {}, f.name), h("dd", {}, rich(f.value, names))))) : null);
 }
+
+/** Card text, with Discord's headings and small print. */
+export const cardText = (text, names) => h("div", {}, text.split("\n").map((line) => {
+    const [, mark, words] = /^(#{1,3}|-#) (.*)$/.exec(line) ?? [null, "", line];
+    return h("div", { class: { "#": "h2", "##": "h2", "###": "h3", "-#": "fine" }[mark] ?? "" }, words ? rich(words, names) : h("br"));
+}));

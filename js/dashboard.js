@@ -1,5 +1,5 @@
 import { BOT_API_BASE_URL } from "./bot-dashboard-config.js";
-import { ago, embedView } from "./discord-view.js";
+import { ago, cardText, embedView } from "./discord-view.js";
 import { h, setInvite, toast } from "./site.js";
 
 const main = document.querySelector("#main");
@@ -316,6 +316,68 @@ const PAGES = {
         return [title("Announce"), h("p", { class: "muted" }, "Post as Piroma. The server log records who sent it."), h("div", { class: "two" }, form, h("div", { class: "stack" }, h("h2", {}, "Preview"), preview))];
     } },
 
+    customize: { label: "Customize", show: () => kit.looks === true, async draw() {
+        const data = await bot("looks");
+        const HINTS = { ticketpanel: "The message people press to open a ticket.", ticket: "The card at the top of each new ticket. A ticket type’s own opening message replaces the text here.", verifypanel: "The message people press to link their Roblox account." };
+        const LABELS = { title: "Title", text: "Text", button: "Button", footer: "Small text at the bottom", color: "Color", picture: "Picture" };
+        const drafts = Object.fromEntries(data.looks.map((l) => [l.name, { ...l.defaults, ...l.saved }]));
+        const tabs = h("div", { class: "tabs", role: "group", "aria-label": "What to customize" });
+        const body = h("div", {});
+        const fill = (words) => words.replace(/\{server\}/gi, () => data.server).replace(/\{user\}/gi, () => `<@${session.user.id}>`);
+        const people = names({ [session.user.id]: { name: session.user.username } });
+        const fake = (label, tone = "") => h("button", { type: "button", class: tone, disabled: true }, label);
+        const rule = () => h("hr", {});
+        function draw(look, draft) {
+            const picture = draft.picture === "none" ? null : draft.picture || `assets/discord/${look.art}.png`;
+            const said = (key) => fill(draft[key]?.trim() || look.defaults[key]);
+            const types = data.types.length ? data.types : [{ name: "General support", description: "" }];
+            const middle = look.name === "ticketpanel" ? [cardText(`## ${said("title")}\n${said("text")}`, people), rule(), types.length > 5 ? h("div", { class: "discord-pick" }, "What do you need?")
+                : types.map((t) => h("div", { class: "discord-row" }, h("div", {}, h("b", {}, /^<a?:/.test(t.emoji ?? "") ? "" : t.emoji && `${t.emoji} `, t.name), t.description && h("div", {}, t.description)), fake(said("button"), "blue")))]
+                : look.name === "ticket" ? [cardText(`## ${types[0].name}\n${said("text")}`, people), rule(), cardText(`### Ticket\n**Status:** Open\n**Handled by:** Nobody yet\n**Priority:** Normal`, people), rule(), h("div", { class: "discord-buttons" }, fake("Claim", "go"), fake("Close", "stop"))]
+                    : [cardText(`## ${said("title")}\n${said("text")}`, people), rule(), h("div", { class: "discord-buttons" }, fake(said("button"), "go"))];
+            const small = draft.footer.trim() && draft.footer.trim().toLowerCase() !== "none" && cardText(`-# ${fill(draft.footer.trim())}`, people);
+            return h("div", { class: "discord" }, h("div", { style: "padding:20px" }, h("div", { class: "message" }, h("div", { class: "face" }, h("img", { src: "assets/icon.svg", alt: "" })), h("div", {}, h("header", {}, "Piroma", h("span", { class: "app-tag" }, "APP")),
+                h("div", { class: "embed card", style: `border-left-color:${draft.color}` }, picture && (/^(https:|assets)/.test(picture) ? h("img", { src: picture, alt: "", referrerpolicy: "no-referrer", onerror: ({ target }) => target.replaceWith(h("p", { class: "fine" }, "That picture didn’t load. Check the link.")) }) : h("p", { class: "fine" }, "Your picture shows here.")), middle, small)))));
+        }
+        function open(name) {
+            const look = data.looks.find((l) => l.name === name);
+            const draft = drafts[name];
+            tabs.replaceChildren(...data.looks.map((l) => h("button", { class: "chip", type: "button", "aria-pressed": String(l === look), onclick: () => open(l.name) }, l.label)));
+            const shown = h("div", {});
+            const show = () => shown.replaceChildren(draw(look, draft));
+            const text = (key) => {
+                const attrs = { id: `c-${key}`, maxlength: data.limits[key], value: key === "footer" && draft.footer === "none" ? "" : draft[key], placeholder: look.defaults[key], oninput: ({ target }) => { draft[key] = target.value; show(); } };
+                return h("div", { class: "field" }, h("label", { for: `c-${key}` }, LABELS[key]), key === "text" ? h("textarea", { ...attrs, rows: 7 }) : h("input", { ...attrs, type: "text", placeholder: key === "footer" ? "Nothing" : attrs.placeholder }));
+            };
+            const link = h("input", { type: "url", "aria-label": "Link to your picture", placeholder: "https://", maxlength: data.limits.picture, value: draft.picture === "none" ? "" : draft.picture, oninput: ({ target }) => { draft.picture = target.value.trim() || "https://"; show(); } });
+            const mode = h("select", { id: "c-picture", onchange: ({ target }) => { draft.picture = { own: link.value.trim() || "https://", none: "none" }[target.value] ?? ""; link.hidden = target.value !== "own"; show(); } },
+                [["", "Piroma’s picture"], ["own", "My own"], ["none", "No picture"]].map(([v, t]) => h("option", { value: v, selected: v === (draft.picture === "none" ? "none" : draft.picture ? "own" : "") }, t)));
+            link.hidden = mode.value !== "own";
+            const problem = h("p", { class: "error-message", role: "alert" });
+            const save = h("button", { class: "btn primary", type: "submit" }, "Save");
+            const form = h("form", { class: "box", novalidate: true, onsubmit: async (event) => {
+                event.preventDefault();
+                save.disabled = true;
+                problem.textContent = "";
+                // Emptying the small text means there shouldn't be any. Emptying anything else brings back Piroma's.
+                const values = { ...draft, footer: draft.footer.trim() || (look.defaults.footer ? "none" : "") };
+                try {
+                    const { updated } = await bot("setLook", { name, values });
+                    toast(updated ? `Saved. ${updated} posted ${updated === 1 ? "panel" : "panels"} updated.` : "Saved.");
+                } catch (error) { problem.textContent = error.message; }
+                save.disabled = false;
+            } }, h("p", { class: "muted" }, HINTS[name]), ["title", "text", "button", "footer"].filter((key) => key in look.defaults).map(text),
+                h("small", { class: "muted" }, `Write {server} for your server’s name${name === "ticket" ? ", or {user} for whoever opened the ticket" : ""}. Put ** around words to make them bold.`),
+                h("div", { class: "field" }, h("label", { for: "c-color" }, LABELS.color), h("input", { id: "c-color", type: "color", value: draft.color.toLowerCase(), oninput: ({ target }) => { draft.color = target.value; show(); } }), name === "ticket" && h("small", {}, "Low, high and urgent tickets keep their own colors.")),
+                h("div", { class: "field" }, h("label", { for: "c-picture" }, LABELS.picture), mode, link), problem,
+                h("div", { class: "row" }, save, btn("Use Piroma’s own", () => { Object.assign(draft, look.defaults); open(name); toast("Back to Piroma’s own. Save to keep it."); }), can(name) && btn("Post in a channel", () => openCommand(name, { heading: name === "ticketpanel" ? "Post the ticket menu" : "Post the verification panel", after: () => {} }))));
+            show();
+            body.replaceChildren(h("div", { class: "two even" }, form, h("div", { class: "stack" }, h("h2", {}, "Preview"), shown)));
+        }
+        open("ticketpanel");
+        return [title("Customize"), h("p", { class: "muted" }, "Make Piroma’s messages match your server. Panels you’ve already posted update when you save."), tabs, body];
+    } },
+
     settings: { label: "Settings", show: () => can("config"), async draw() {
         const data = await bot("settings");
         const changed = new Map();
@@ -328,7 +390,7 @@ const PAGES = {
             const old = s.kind === "duration" && s.value ? duration(s.value) : s.value ?? "";
             const input = s.kind === "role" ? roleSelect(id, false, old, "Not set") : s.kind === "channel" ? channelSelect(id, false, old, kit.channels, "Not set") : s.kind === "category" ? channelSelect(id, false, old, kit.categories, "Not set")
                 : s.kind === "switch" ? h("select", { id }, [["", "Default (on)"], ["on", "On"], ["off", "Off"]].map(([v, t]) => h("option", { value: v, selected: v === old }, t)))
-                    : s.kind === "number" ? h("input", { id, type: "number", min: 1, max: 10, value: old, placeholder: "1" }) : h("input", { id, type: "text", value: old, placeholder: { prefix: "!", ticketdelete: "1d", ticketautoclose: "Off, or 3d", ticketbanner: "https://… or none" }[key] ?? "Not set", maxlength: 200 });
+                    : s.kind === "number" ? h("input", { id, type: "number", min: 1, max: 10, value: old, placeholder: "1" }) : h("input", { id, type: "text", value: old, placeholder: { prefix: "!", ticketdelete: "1d", ticketautoclose: "Off, or 3d" }[key] ?? "Not set", maxlength: 200 });
             // A role or channel that was deleted, or that you can't see, shouldn't look unset.
             if (old && ["role", "channel", "category"].includes(s.kind) && input.value !== old) input.append(h("option", { value: old, selected: true }, "Deleted or hidden from you"));
             const locked = !data.owner && ["adminrole", "modrole", "staffrole"].includes(key);

@@ -184,6 +184,28 @@ export const COMMANDS = [
   ]
  },
  {
+  "name": "customize",
+  "aliases": [
+   "customise"
+  ],
+  "desc": "Change how your ticket menu, tickets and verification panel look",
+  "usage": "[ticketpanel | ticket | verifypanel]",
+  "category": "General",
+  "level": "Admin",
+  "options": [
+   {
+    "name": "what",
+    "desc": "Leave empty to start with the ticket menu",
+    "required": false,
+    "choices": [
+     "ticketpanel",
+     "ticket",
+     "verifypanel"
+    ]
+   }
+  ]
+ },
+ {
   "name": "access",
   "aliases": [
    "permissions",
@@ -1522,11 +1544,6 @@ export const SETTINGS = [
   "key": "ticketcategory",
   "kind": "category",
   "desc": "Where ticket channels go, unless the ticket type has its own category"
- },
- {
-  "key": "ticketbanner",
-  "kind": "text",
-  "desc": "Picture at the top of tickets: an https link to an image, or none. Default is Piroma's"
  },
  {
   "key": "ticketlimit",
