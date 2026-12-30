@@ -43,13 +43,13 @@ const CHANGES = ["run", "setAccess", "reviewLeave", "setTeam"];
 
 export function validateRequest(value) {
     if (!isPlainObject(value) || typeof value.method !== "string" || ![...READS, ...CHANGES].includes(value.method)) {
-        return { error: "That request isn't supported." };
+        return { error: "That request isn't supported. (PIR-706)" };
     }
     const params = value.params ?? {};
     const error = validateJsonObject(params, 8192);
     if (error) return { error };
     if (value.method === "run" && (typeof params.command !== "string" || !COMMAND_NAME.test(params.command))) {
-        return { error: "A valid command name is required." };
+        return { error: "A valid command name is required. (PIR-706)" };
     }
     return { value: { method: value.method, params, changes: CHANGES.includes(value.method) } };
 }

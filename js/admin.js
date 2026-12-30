@@ -91,7 +91,7 @@ function collectReviews() {
 function collectSettings() {
     const reviews = collectReviews();
     if (reviews.some((review) => !review.name || !review.text || review.rating < 1 || review.rating > 5)) {
-        throw new Error("Each review needs a name, a rating from 1 to 5, and review text.");
+        throw new Error("Each review needs a name, a rating from 1 to 5, and review text. (PIR-824)");
     }
 
     const status = {};
@@ -120,7 +120,7 @@ async function showEditor(user) {
         await supabase.auth.signOut();
         loginForm.hidden = false;
         editor.hidden = true;
-        setMessage("This account does not have admin access.", true);
+        setMessage("This account does not have admin access. (PIR-820)", true);
         return;
     }
 
@@ -133,13 +133,13 @@ async function showEditor(user) {
     } catch (error) {
         loginForm.hidden = false;
         editor.hidden = true;
-        setMessage(`Could not load site settings: ${error.message}`, true);
+        setMessage(`Could not load site settings: ${error.message} (PIR-821)`, true);
     }
 }
 
 if (!isSupabaseConfigured) {
     loginForm.hidden = true;
-    setMessage("Admin setup is incomplete. Add your Supabase project URL and anon key in js/site-data.js, then run the SQL setup in README.md.", true);
+    setMessage("Admin setup is incomplete. Add your Supabase project URL and anon key in js/site-data.js, then run the SQL setup in README.md. (PIR-825)", true);
 } else {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -154,7 +154,7 @@ if (!isSupabaseConfigured) {
 
         button.disabled = false;
         if (error) {
-            setMessage(error.message, true);
+            setMessage(`${error.message} (PIR-826)`, true);
             return;
         }
         await showEditor(data.user);
@@ -195,11 +195,11 @@ if (!isSupabaseConfigured) {
                 .select("settings");
 
             if (error) {
-                setMessage(`Could not save: ${error.message}`, true);
+                setMessage(`Could not save: ${error.message} (PIR-822)`, true);
                 return;
             }
             if (!Array.isArray(data) || data.length !== 1) {
-                setMessage("Could not save: Supabase updated no settings row. Check that the public row exists and your account is allowed by the site_settings update policy.", true);
+                setMessage("Could not save: Supabase updated no settings row. Check that the public row exists and your account is allowed by the site_settings update policy. (PIR-823)", true);
                 return;
             }
             if (typeof BroadcastChannel !== "undefined") {
@@ -209,7 +209,7 @@ if (!isSupabaseConfigured) {
             }
             setMessage("Changes saved. Open pages in this browser updated; reload the site on other devices.");
         } catch (error) {
-            setMessage(`Could not save: ${error.message}`, true);
+            setMessage(`Could not save: ${error.message} (PIR-822)`, true);
         } finally {
             saveButton.disabled = false;
         }

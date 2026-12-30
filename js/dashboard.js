@@ -15,6 +15,8 @@ let drawing = 0;
 const SETTING_NAMES = { adminrole: "Admin role", modrole: "Moderator role", staffrole: "Staff role", modlog: "Moderation log", serverlog: "Server log", stafflog: "Staff log", ticketlog: "Ticket transcripts", promotions: "Promotion posts", infractions: "Infraction posts", loachannel: "Leave requests", ticketcategory: "Ticket category", ticketlimit: "Tickets per person", ticketping: "Ping support roles", ticketautoclose: "Close quiet tickets", ticketdelete: "Delete closed tickets", verifiedrole: "Verified role", unverifiedrole: "Unverified role", loarole: "On leave role", nickname: "Nickname format", prefix: "Command prefix" };
 
 /* ---- Talking to the API ---- */
+/** Codes for answers that arrive without one, such as from the rate limiter. The bot's ERRORS.md explains them all. */
+const CODES = { 400: 706, 401: 805, 403: 806, 404: 706, 429: 804, 502: 801, 503: 802, 504: 803 };
 async function http(path, body) {
     let response;
     try {
@@ -24,12 +26,16 @@ async function http(path, body) {
             body: body && JSON.stringify(body)
         });
     } catch {
-        throw new Error("Couldn't reach the dashboard service. It may be offline.");
+        throw new Error("Couldn't reach the dashboard service. It may be offline. (PIR-801)");
     }
     if (response.status === 204) return null;
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) { session = null; signIn("You've been signed out. Sign in again to carry on."); }
-    if (!response.ok) throw new Error(data.error ?? (response.status === 429 ? "Too many requests. Wait a minute and try again." : "Something went wrong. Try again."));
+    if (!response.ok) {
+        const text = data.error ?? (response.status === 429 ? "Too many requests. Wait a minute and try again." : "Something went wrong. Try again.");
+        const code = CODES[response.status] ?? (response.status >= 500 && 812);
+        throw new Error(/\(PIR-\d+\)/.test(text) || !code ? text : `${text} (PIR-${code})`);
+    }
     return data;
 }
 const bot = (method, params = {}) => http("/api/bot", { method, params: { guildId, ...params } });
@@ -95,7 +101,7 @@ function memberPicker(id, required, preset, strict = true) {
     const node = h("div", { class: "picker" }, input, list);
     node.addEventListener("focusout", (event) => { if (!node.contains(event.relatedTarget)) list.hidden = true; });
     node.addEventListener("keydown", (event) => { if (event.key === "Escape" && !list.hidden) { event.preventDefault(); list.hidden = true; } });
-    return { node, get value() { return value || input.value.trim(); }, get missing() { return strict && !value && input.value.trim() ? "Pick someone from the list." : ""; } };
+    return { node, get value() { return value || input.value.trim(); }, get missing() { return strict && !value && input.value.trim() ? "Pick someone from the list. (PIR-202)" : ""; } };
 }
 
 const channelSelect = (id, required, preset = "", list = kit.channels, none = "Choose a channel") => h("select", { id, required }, h("option", { value: "" }, none), list.map((c) => h("option", { value: c.id, selected: c.id === preset }, `${list === kit.channels ? "#" : ""}${c.name}`)));
@@ -120,7 +126,7 @@ function inputFor(option, id, preset) {
 /** Opens a form for any bot command, built from what that command accepts. */
 function openCommand(name, { preset = {}, channelId = "", heading, after = render } = {}) {
     const command = kit.commands.find((c) => c.name === name);
-    if (!command) { toast("You don't have access to that command here.", true); return; }
+    if (!command) { toast("You don't have access to that command here. (PIR-101)", true); return; }
     const fields = command.options.map((o) => ({ o, input: inputFor(o, `f-${o.name}`, preset[o.name]) }));
     const where = command.needsChannel && !channelId ? h("div", { class: "field" }, h("label", { for: "f-where" }, "Where"), channelSelect("f-where", true)) : null;
     const problem = h("p", { class: "error-message", role: "alert" });
@@ -348,7 +354,7 @@ const PAGES = {
 
     automod: { label: "Automod", show: () => can("automod"), async draw() {
         const { automod: rules } = await bot("settings");
-        if (!rules) throw new Error("You need access to the config command to see these rules.");
+        if (!rules) throw new Error("You need access to the config command to see these rules. (PIR-101)");
         const flip = (key, label, about) => h("div", { class: "setting" }, h("label", { for: `am-${key}` }, label, h("small", {}, about)), h("select", { id: `am-${key}`, onchange: ({ target }) => quick(target, "automod", { rule: key, value: target.value }) }, ["on", "off"].map((v) => h("option", { value: v, selected: (v === "on") === rules[key] }, v === "on" ? "On" : "Off"))));
         const word = h("input", { type: "text", "aria-label": "Word or phrase to block", placeholder: "Add a word or phrase", maxlength: 60, required: true });
         return [title("Automod"), h("p", { class: "muted" }, "Staff are exempt from all of these."), h("section", { class: "box", style: "gap:0" }, flip("invites", "Remove server invites", "Links to other Discord servers."), flip("spam", "Stop spam", "Six messages in five seconds. The member is muted for five minutes."),
@@ -488,7 +494,7 @@ async function start() {
         return;
     }
     if (!session.authenticated) {
-        signIn({ failed: "Discord sign-in didn’t work. Try again.", offline: "Piroma isn’t connected right now, so sign-in is unavailable. Try again in a few minutes.", cancelled: "You cancelled the sign-in. Try again whenever you’re ready." }[login], session.local);
+        signIn({ failed: "Discord sign-in didn’t work. Try again. (PIR-808)", offline: "Piroma isn’t connected right now, so sign-in is unavailable. Try again in a few minutes. (PIR-802)", cancelled: "You cancelled the sign-in. Try again whenever you’re ready. (PIR-809)" }[login], session.local);
         return;
     }
     try {

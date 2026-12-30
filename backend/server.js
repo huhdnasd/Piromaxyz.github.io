@@ -169,7 +169,7 @@ const isOwner = (session) => safeEqual(session.userId, config.ownerDiscordId);
 /** Anyone signed in with Discord. The bot decides which servers and actions they get. */
 function requireUser(request, response, next) {
     const session = getSession(request);
-    if (!session) return response.status(401).json({ error: "Sign in with Discord first." });
+    if (!session) return response.status(401).json({ error: "Sign in with Discord first. (PIR-805)" });
     request.userSession = session;
     next();
 }
@@ -177,14 +177,14 @@ function requireUser(request, response, next) {
 /** Only whoever runs Piroma, for anything that covers more than one server. */
 function requireOwner(request, response, next) {
     requireUser(request, response, () => (isOwner(request.userSession)
-        ? next() : response.status(403).json({ error: "Only Piroma's owner can see that." })));
+        ? next() : response.status(403).json({ error: "Only Piroma's owner can see that. (PIR-807)" })));
 }
 
 function requireCsrf(request, response, next) {
     const origin = request.get("origin");
     const csrf = request.get("x-csrf-token");
     if (origin !== config.publicOrigin || !safeEqual(csrf, request.userSession.csrf)) {
-        return response.status(403).json({ error: "Request verification failed." });
+        return response.status(403).json({ error: "Request verification failed. Refresh the page. (PIR-806)" });
     }
     next();
 }
@@ -230,13 +230,13 @@ function rejectPending(reason) {
 /** Sends one question to the bot and waits for its answer. */
 function askBot(method, params, userId) {
     const mine = [...pendingRequests.values()].filter((pending) => pending.userId === userId).length;
-    if (mine >= 10) throw Object.assign(new Error("Too many requests at once. Wait a moment and try again."), { status: 429, expose: true });
-    if (!botIsOnline()) throw Object.assign(new Error("The bot isn't connected right now."), { status: 503, expose: true });
+    if (mine >= 10) throw Object.assign(new Error("Too many requests at once. Wait a moment and try again. (PIR-804)"), { status: 429, expose: true });
+    if (!botIsOnline()) throw Object.assign(new Error("The bot isn't connected right now. (PIR-802)"), { status: 503, expose: true });
     const id = randomUUID();
     return new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
             pendingRequests.delete(id);
-            reject(Object.assign(new Error("The bot took too long to answer."), { status: 504, expose: true }));
+            reject(Object.assign(new Error("The bot took too long to answer. (PIR-803)"), { status: 504, expose: true }));
         }, 30000);
         pendingRequests.set(id, { resolve, reject, timeout, userId });
         activeBot.send(JSON.stringify({ type: "request", id, method, params, userId }));
@@ -283,7 +283,7 @@ app.get("/auth/discord/callback", asyncRoute(async (request, response) => {
     clearCookie(response, config.stateCookie, "/auth/discord/callback");
     const state = typeof request.query.state === "string" ? request.query.state : "";
     if (!signedState?.state || !safeEqual(signedState.state, state)) {
-        return response.status(400).send("Discord sign-in could not be verified. Return to the bot dashboard and try again.");
+        return response.status(400).send("Discord sign-in could not be verified. Return to the bot dashboard and try again. (PIR-810)");
     }
     if (typeof request.query.error === "string" || typeof request.query.code !== "string") {
         return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=cancelled`);
@@ -388,7 +388,7 @@ app.use((error, request, response, _next) => {
     if (response.headersSent) return;
     const status = Number.isInteger(error?.status) ? error.status : 500;
     response.status(status).json({
-        error: status >= 500 && !error.expose ? "The request could not be completed." : error.message
+        error: status >= 500 && !error.expose ? "The request could not be completed. (PIR-812)" : error.message
     });
 });
 
@@ -506,7 +506,7 @@ websocketServer.on("connection", (websocket) => {
         const lastSeen = new Date(lastHeartbeatAt || Date.now()).toISOString();
         void store.setOffline(lastSeen).catch(logFailure("mark the bot offline"));
         void addLog("warn", "Bot connection closed.").catch(logFailure("record the bot disconnect"));
-        rejectPending("The bot disconnected before it could answer.");
+        rejectPending("The bot disconnected before it could answer. (PIR-802)");
     });
 
     websocket.on("error", (error) => console.error("Bot WebSocket error:", error.message));
