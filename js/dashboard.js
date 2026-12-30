@@ -385,6 +385,39 @@ const PAGES = {
         ];
     } },
 
+    team: { label: "Team", show: () => kit.team === true, async draw() {
+        const data = await bot("team");
+        const TEAM_LEVELS = [[1, "Staff"], [2, "Moderator"], [3, "Admin"]];
+        const levels = (attrs, chosen) => h("select", attrs, TEAM_LEVELS.map(([v, t]) => h("option", { value: v, selected: v === chosen }, t)));
+        const save = async (memberId, level, done) => {
+            try { await bot("setTeam", { memberId, level }); toast(done); } catch (error) { toast(error.message, true); }
+            render();
+        };
+        const who = memberPicker("t-who", true);
+        const level = levels({ id: "t-level" }, 1);
+        const add = h("button", { class: "btn primary", type: "submit" }, "Add to team");
+        const form = h("form", { class: "box", onsubmit: async (event) => {
+            event.preventDefault();
+            if (who.missing) { toast(who.missing, true); return; }
+            add.disabled = true;
+            await save(who.value, Number(level.value), "Added. They can sign in now.");
+        } }, h("h2", {}, "Add someone"), h("div", { class: "field" }, h("label", { for: "t-who" }, "Member"), who.node), h("div", { class: "field" }, h("label", { for: "t-level" }, "Level"), level,
+            h("small", { class: "muted" }, "Staff handle tickets. Moderators also see cases and moderate. Admins also change settings and post announcements.")), h("div", {}, add));
+        const remove = (t) => {
+            const dialog = h("dialog", { class: "form-dialog", "aria-label": "Remove from team" }, h("form", { method: "dialog", onsubmit: () => save(t.user_id, 0, "Removed from the team.") }, h("h2", {}, `Remove ${nameOf(data.people, t.user_id)}?`), h("p", { class: "muted" }, "They lose this access straight away. Anything their Discord roles allow stays."),
+                h("div", { class: "foot-row" }, h("button", { class: "btn quiet", type: "button", onclick: () => dialog.close() }, "Cancel"), h("button", { class: "btn danger", type: "submit" }, "Remove"))));
+            dialog.addEventListener("close", () => dialog.remove());
+            document.body.append(dialog);
+            dialog.showModal();
+        };
+        return [title("Team"), h("p", { class: "muted" }, "Give people access to this dashboard without giving them a staff role. It only counts here, not in Discord. Anyone with a staff, moderator or admin role already has access."),
+            form,
+            h("section", { class: "box" }, h("h2", {}, "People you’ve added"), table(["Who", "Level", "Added by", "When", ""], data.team.map((t) => row(person(data.people, t.user_id),
+                t.active ? levels({ "aria-label": `Level for ${nameOf(data.people, t.user_id)}`, onchange: ({ target }) => save(t.user_id, Number(target.value), "Level changed.") }, t.level) : h("span", { class: "tag warn" }, "Left the server, no access"),
+                person(data.people, t.added_by), when(t.created), h("div", { class: "acts" }, btn("Remove", () => remove(t))))), "Nobody yet. Add someone above and they can sign in with Discord.")),
+            h("p", { class: "muted" }, "Discord’s role order still applies: nobody can warn, mute or ban someone whose highest role is level with theirs or above it. Only you can change the team.")];
+    } },
+
     run: { label: "All commands", show: () => true, async draw() {
         const list = h("div", { class: "stack", style: "gap:26px" });
         const show = (text = "") => {
@@ -407,7 +440,7 @@ const PAGES = {
 const gate = (heading, text, ...actions) => main.replaceChildren(h("div", { class: "gate" }, h("h1", {}, heading), h("p", { class: "lead" }, text), h("div", { class: "row" }, actions)));
 function signIn(note, local = session?.local) {
     if (local) { gate("Open your private link", "The dashboard is running on this computer. Use the link shown in its terminal window to sign in."); return; }
-    gate("Your server, from the browser", note ?? "Sign in to see every server where you’re staff. Piroma only learns your Discord name and ID.", h("a", { class: "btn primary", href: `${BOT_API_BASE_URL}/auth/discord` }, "Continue with Discord"), h("a", { class: "btn quiet", href: "preview.html" }, "Try the demo"));
+    gate("Your server, from the browser", note ?? "Sign in to see every server you help run. Piroma only learns your Discord name and ID.", h("a", { class: "btn primary", href: `${BOT_API_BASE_URL}/auth/discord` }, "Continue with Discord"), h("a", { class: "btn quiet", href: "preview.html" }, "Try the demo"));
 }
 async function signOut() {
     try { await http("/auth/logout", {}); session = { local: session.local }; signIn(); } catch (error) { toast(error.message, true); }
@@ -467,7 +500,7 @@ async function start() {
         return;
     }
     if (!servers.length) {
-        gate("No servers yet", "You’re signed in, but you aren’t staff in a server that has Piroma. Add it to your own server, or ask an owner to give you a staff role.", h("a", { class: "btn primary", href: "support.html", "data-invite": true }, "Add Piroma"), btn("Check again", start), btn("Sign out", signOut));
+        gate("No servers yet", "You’re signed in, but no server with Piroma has given you access. Add it to your own server, or ask an owner to add you on their Team page.", h("a", { class: "btn primary", href: "support.html", "data-invite": true }, "Add Piroma"), btn("Check again", start), btn("Sign out", signOut));
         fetch(`${BOT_API_BASE_URL}/api/public/status`).then((r) => r.json()).then((s) => setInvite(s.clientId ?? undefined)).catch(() => setInvite());
         return;
     }

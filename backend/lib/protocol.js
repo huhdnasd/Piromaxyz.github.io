@@ -38,8 +38,8 @@ export function validateHeartbeat(value) {
 }
 
 /** What the dashboard may ask the bot. "run" and the other changes are recorded. */
-const READS = ["servers", "overview", "cases", "tickets", "staff", "settings", "access", "commands", "members"];
-const CHANGES = ["run", "setAccess", "reviewLeave"];
+const READS = ["servers", "overview", "cases", "tickets", "staff", "settings", "access", "commands", "members", "team"];
+const CHANGES = ["run", "setAccess", "reviewLeave", "setTeam"];
 
 export function validateRequest(value) {
     if (!isPlainObject(value) || typeof value.method !== "string" || ![...READS, ...CHANGES].includes(value.method)) {
