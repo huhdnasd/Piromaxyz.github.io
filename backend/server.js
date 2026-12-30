@@ -289,37 +289,18 @@ app.get("/auth/discord/callback", asyncRoute(async (request, response) => {
         return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=cancelled`);
     }
 
-    const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-            client_id: config.discordClientId,
-            client_secret: config.discordClientSecret,
-            grant_type: "authorization_code",
+    // Discord often blocks shared hosting addresses, so the bot makes these requests from its own.
+    let user;
+    try {
+        user = await askBot("signIn", {
             code: request.query.code,
-            redirect_uri: `${config.apiPublicUrl}/auth/discord/callback`
-        }),
-        signal: AbortSignal.timeout(10000)
-    });
-    if (!tokenResponse.ok) {
-        console.error("Discord OAuth code exchange failed:", tokenResponse.status);
-        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
+            redirectUri: `${config.apiPublicUrl}/auth/discord/callback`,
+            clientSecret: config.discordClientSecret
+        }, null);
+    } catch (error) {
+        console.error("Discord sign-in failed:", error.message);
+        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=${error.status === 503 ? "offline" : "failed"}`);
     }
-    const tokenData = await tokenResponse.json();
-    if (typeof tokenData.access_token !== "string") {
-        console.error("Discord OAuth response did not contain an access token.");
-        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
-    }
-
-    const userResponse = await fetch("https://discord.com/api/users/@me", {
-        headers: { Authorization: `Bearer ${tokenData.access_token}` },
-        signal: AbortSignal.timeout(10000)
-    });
-    if (!userResponse.ok) {
-        console.error("Discord identity lookup failed:", userResponse.status);
-        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
-    }
-    const user = await userResponse.json();
     if (!/^\d{17,20}$/.test(user.id ?? "")) {
         return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
     }

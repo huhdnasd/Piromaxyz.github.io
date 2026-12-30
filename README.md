@@ -7,7 +7,7 @@ The website and web dashboard for Piroma, a Discord bot for moderation, tickets,
 - **Public site**: plain HTML, CSS and JavaScript on GitHub Pages. There is no build step.
 - **Dashboard** (`dashboard.html`): people sign in with Discord and manage the servers where the bot gives them staff access or higher. Every action runs through the bot as that person, so the bot's own access rules decide what is allowed.
 - **Website settings** (`admin.html`): prices, reviews and incidents. Owner only.
-- **Backend** (`backend/`): handles sign-in and passes requests to the bot. The bot connects out to it, so no ports need to be open on the bot's computer.
+- **Backend** (`backend/`): handles sign-in and passes requests to the bot. The bot connects out to it, so no ports need to be open on the bot's computer. The bot has to be running for sign-in and the dashboard to work.
 
 ## Run the dashboard on your own computer
 

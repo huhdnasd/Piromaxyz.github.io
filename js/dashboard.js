@@ -449,7 +449,7 @@ async function start() {
         return;
     }
     if (!session.authenticated) {
-        signIn({ failed: "Discord sign-in didn’t work. Try again.", cancelled: "You cancelled the sign-in. Try again whenever you’re ready." }[login], session.local);
+        signIn({ failed: "Discord sign-in didn’t work. Try again.", offline: "Piroma isn’t connected right now, so sign-in is unavailable. Try again in a few minutes.", cancelled: "You cancelled the sign-in. Try again whenever you’re ready." }[login], session.local);
         return;
     }
     try {
