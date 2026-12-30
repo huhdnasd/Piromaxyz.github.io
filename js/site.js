@@ -57,7 +57,7 @@ let palette;
 async function openPalette() {
     if (!palette) {
         const { COMMANDS } = await import("./commands-data.js");
-        const items = [...PAGES.map(([href, name, about]) => ({ href, name, about })), ...COMMANDS.map((c) => ({ href: `commands.html#${c.name}`, name: `/${c.name}`, about: c.desc, extra: c.aliases.join(" ") }))];
+        const items = [...PAGES.map(([href, name, about]) => ({ href, name, about })), ...COMMANDS.map((c) => ({ href: `commands.html#${c.name}`, name: `${c.slash ? "/" : "!"}${c.name}`, about: c.desc, extra: c.aliases.join(" ") }))];
         const list = h("ul", { role: "listbox", id: "palette-list", "aria-label": "Results" });
         const input = h("input", { type: "search", placeholder: "Search pages and commands", "aria-label": "Search pages and commands", autocomplete: "off", role: "combobox", "aria-expanded": "true", "aria-controls": "palette-list" });
         let at = 0;

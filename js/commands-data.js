@@ -9,6 +9,7 @@ export const COMMANDS = [
   "usage": "[command]",
   "category": "General",
   "level": "Everyone",
+  "slash": true,
   "options": [
    {
     "name": "command",
@@ -24,6 +25,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "General",
   "level": "Everyone",
+  "slash": true,
   "options": []
  },
  {
@@ -33,6 +35,7 @@ export const COMMANDS = [
   "usage": "[#channel] <text>",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "text",
@@ -53,6 +56,7 @@ export const COMMANDS = [
   "usage": "[#channel] <title> | <text>",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "title",
@@ -78,6 +82,7 @@ export const COMMANDS = [
   "usage": "<user> <text>",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -100,6 +105,7 @@ export const COMMANDS = [
   "usage": "<playing | watching | listening | competing | custom> <text> | <online | idle | dnd | invisible> | clear",
   "category": "General",
   "level": "Bot host",
+  "slash": false,
   "options": [
    {
     "name": "type",
@@ -134,6 +140,7 @@ export const COMMANDS = [
   "usage": "[setting] [value | off]",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "setting",
@@ -156,6 +163,20 @@ export const COMMANDS = [
   "usage": "",
   "category": "General",
   "level": "Everyone",
+  "slash": true,
+  "options": []
+ },
+ {
+  "name": "redeem",
+  "aliases": [
+   "buy",
+   "upgrade"
+  ],
+  "desc": "Show how to buy Premium or turn on one you bought",
+  "usage": "",
+  "category": "General",
+  "level": "Everyone",
+  "slash": false,
   "options": []
  },
  {
@@ -165,6 +186,7 @@ export const COMMANDS = [
   "usage": "[server id] [free | premium | premium+]",
   "category": "General",
   "level": "Bot host",
+  "slash": true,
   "options": [
    {
     "name": "server_id",
@@ -192,6 +214,7 @@ export const COMMANDS = [
   "usage": "[ticketpanel | ticket | welcome | goodbye | verifypanel]",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "what",
@@ -214,6 +237,7 @@ export const COMMANDS = [
   "usage": "[#channel | test | off]",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "channel",
@@ -238,6 +262,7 @@ export const COMMANDS = [
   "usage": "[#channel | test | off]",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "channel",
@@ -265,6 +290,7 @@ export const COMMANDS = [
   "usage": "[command | category | user]",
   "category": "Owner",
   "level": "Owner",
+  "slash": true,
   "options": [
    {
     "name": "name",
@@ -285,6 +311,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Owner",
   "level": "Owner",
+  "slash": true,
   "options": []
  },
  {
@@ -296,6 +323,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Roblox",
   "level": "Everyone",
+  "slash": true,
   "options": []
  },
  {
@@ -305,6 +333,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Roblox",
   "level": "Everyone",
+  "slash": true,
   "options": []
  },
  {
@@ -314,6 +343,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Roblox",
   "level": "Admin",
+  "slash": false,
   "options": []
  },
  {
@@ -323,6 +353,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Roblox",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -338,6 +369,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Roblox",
   "level": "Admin",
+  "slash": false,
   "options": []
  },
  {
@@ -347,6 +379,7 @@ export const COMMANDS = [
   "usage": "<group id>",
   "category": "Roblox",
   "level": "Owner",
+  "slash": false,
   "options": [
    {
     "name": "group_id",
@@ -362,6 +395,7 @@ export const COMMANDS = [
   "usage": "<rank | min-max | all> <role> [group id]",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "rank",
@@ -387,6 +421,7 @@ export const COMMANDS = [
   "usage": "confirm",
   "category": "Roblox",
   "level": "Owner",
+  "slash": false,
   "options": [
    {
     "name": "confirm",
@@ -402,6 +437,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Roblox",
   "level": "Staff",
+  "slash": false,
   "options": []
  },
  {
@@ -411,6 +447,7 @@ export const COMMANDS = [
   "usage": "<bind id>",
   "category": "Roblox",
   "level": "Admin",
+  "slash": false,
   "options": [
    {
     "name": "bind_id",
@@ -428,6 +465,7 @@ export const COMMANDS = [
   "usage": "<user | Roblox name | id:123>",
   "category": "Roblox",
   "level": "Everyone",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -445,6 +483,7 @@ export const COMMANDS = [
   "usage": "<Roblox name | id:123>",
   "category": "Roblox",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "name",
@@ -460,6 +499,7 @@ export const COMMANDS = [
   "usage": "[group id]",
   "category": "Roblox",
   "level": "Everyone",
+  "slash": true,
   "options": [
    {
     "name": "group_id",
@@ -475,6 +515,7 @@ export const COMMANDS = [
   "usage": "<user> <rank name or number>",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -495,6 +536,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -510,6 +552,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -527,6 +570,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Roblox",
   "level": "Staff",
+  "slash": true,
   "options": []
  },
  {
@@ -536,6 +580,7 @@ export const COMMANDS = [
   "usage": "<user | Roblox name>",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -551,6 +596,7 @@ export const COMMANDS = [
   "usage": "<user | Roblox name>",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -570,6 +616,7 @@ export const COMMANDS = [
   "usage": "[user]",
   "category": "General",
   "level": "Everyone",
+  "slash": false,
   "options": [
    {
     "name": "user",
@@ -585,6 +632,7 @@ export const COMMANDS = [
   "usage": "<user> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -607,6 +655,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -624,6 +673,7 @@ export const COMMANDS = [
   "usage": "<case number>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": false,
   "options": [
    {
     "name": "case_number",
@@ -639,6 +689,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Moderation",
   "level": "Admin",
+  "slash": false,
   "options": [
    {
     "name": "user",
@@ -656,6 +707,7 @@ export const COMMANDS = [
   "usage": "<user> <length> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -683,6 +735,7 @@ export const COMMANDS = [
   "usage": "<user> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -703,6 +756,7 @@ export const COMMANDS = [
   "usage": "<user> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -723,6 +777,7 @@ export const COMMANDS = [
   "usage": "<user> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -743,6 +798,7 @@ export const COMMANDS = [
   "usage": "<user> <length> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -768,6 +824,7 @@ export const COMMANDS = [
   "usage": "<user> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": false,
   "options": [
    {
     "name": "user",
@@ -788,6 +845,7 @@ export const COMMANDS = [
   "usage": "<user id> [reason]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -810,6 +868,7 @@ export const COMMANDS = [
   "usage": "<1-100> [user]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "amount",
@@ -830,6 +889,7 @@ export const COMMANDS = [
   "usage": "<length | 0>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "length",
@@ -845,6 +905,7 @@ export const COMMANDS = [
   "usage": "[channel]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "channel",
@@ -860,6 +921,7 @@ export const COMMANDS = [
   "usage": "[channel]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "channel",
@@ -875,6 +937,7 @@ export const COMMANDS = [
   "usage": "<user> [name]",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -895,6 +958,7 @@ export const COMMANDS = [
   "usage": "<add | remove> <user> <role>",
   "category": "Moderation",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "action",
@@ -924,6 +988,7 @@ export const COMMANDS = [
   "usage": "<action> <user>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": false,
   "options": [
    {
     "name": "action",
@@ -951,6 +1016,7 @@ export const COMMANDS = [
   "usage": "<number>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "number",
@@ -966,6 +1032,7 @@ export const COMMANDS = [
   "usage": "<number> <reason>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "number",
@@ -988,6 +1055,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Moderation",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1003,6 +1071,7 @@ export const COMMANDS = [
   "usage": "<invites | spam> <on | off> | mentions <number | off> | words <add | remove> <word>",
   "category": "Moderation",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "rule",
@@ -1029,6 +1098,7 @@ export const COMMANDS = [
   "usage": "<user> [@role] [reason]",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1054,6 +1124,7 @@ export const COMMANDS = [
   "usage": "<user> [@role] [reason]",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1079,6 +1150,7 @@ export const COMMANDS = [
   "usage": "<user> <type> <reason>",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1112,6 +1184,7 @@ export const COMMANDS = [
   "usage": "[user]",
   "category": "Staff",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1129,6 +1202,7 @@ export const COMMANDS = [
   "usage": "<number>",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "number",
@@ -1146,6 +1220,7 @@ export const COMMANDS = [
   "usage": "<add | list | remove> <user | note number> [text]",
   "category": "Staff",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "action",
@@ -1183,6 +1258,7 @@ export const COMMANDS = [
   "usage": "[user]",
   "category": "Staff",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1198,6 +1274,7 @@ export const COMMANDS = [
   "usage": "<length> <reason> | end | list",
   "category": "Staff",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "length",
@@ -1218,6 +1295,7 @@ export const COMMANDS = [
   "usage": "[user | top]",
   "category": "Staff",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1241,6 +1319,7 @@ export const COMMANDS = [
   "usage": "[messages | tickets | actions | report] [number | off]",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "goal",
@@ -1267,6 +1346,7 @@ export const COMMANDS = [
   "usage": "<start | break | end | status | top>",
   "category": "Staff",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "action",
@@ -1289,6 +1369,7 @@ export const COMMANDS = [
   "usage": "<user> <length> <reason>",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1314,6 +1395,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1329,6 +1411,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Staff",
   "level": "Everyone",
+  "slash": true,
   "options": []
  },
  {
@@ -1340,6 +1423,7 @@ export const COMMANDS = [
   "usage": "[add | edit | panel] [name]",
   "category": "Staff",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "action",
@@ -1365,6 +1449,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Roblox",
   "level": "Moderator",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1380,6 +1465,7 @@ export const COMMANDS = [
   "usage": "[age | addgroup | removegroup | auto] [value]",
   "category": "Roblox",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "setting",
@@ -1406,6 +1492,7 @@ export const COMMANDS = [
   "usage": "[add | remove] [warnings] [mute | kick | ban | tempban] [length]",
   "category": "Moderation",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "change",
@@ -1448,6 +1535,7 @@ export const COMMANDS = [
   "usage": "<start | end | reroll | list> [length | number] [winners] [@role] [prize]",
   "category": "General",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "action",
@@ -1496,6 +1584,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Everyone",
+  "slash": true,
   "options": []
  },
  {
@@ -1505,6 +1594,7 @@ export const COMMANDS = [
   "usage": "[title | text]",
   "category": "Tickets",
   "level": "Admin",
+  "slash": false,
   "options": [
    {
     "name": "title",
@@ -1527,6 +1617,7 @@ export const COMMANDS = [
   "usage": "[add | edit] [name]",
   "category": "Tickets",
   "level": "Admin",
+  "slash": false,
   "options": [
    {
     "name": "action",
@@ -1551,6 +1642,7 @@ export const COMMANDS = [
   "usage": "[reason]",
   "category": "Tickets",
   "level": "Everyone",
+  "slash": true,
   "options": [
    {
     "name": "reason",
@@ -1566,6 +1658,7 @@ export const COMMANDS = [
   "usage": "[reason]",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "reason",
@@ -1581,6 +1674,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Staff",
+  "slash": false,
   "options": []
  },
  {
@@ -1590,6 +1684,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Staff",
+  "slash": false,
   "options": []
  },
  {
@@ -1599,6 +1694,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": []
  },
  {
@@ -1608,6 +1704,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Staff",
+  "slash": false,
   "options": []
  },
  {
@@ -1617,6 +1714,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1632,6 +1730,7 @@ export const COMMANDS = [
   "usage": "<ticket type>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "ticket_type",
@@ -1647,6 +1746,7 @@ export const COMMANDS = [
   "usage": "<low | normal | high | urgent>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "level",
@@ -1668,6 +1768,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1683,6 +1784,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1698,6 +1800,7 @@ export const COMMANDS = [
   "usage": "<name>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": false,
   "options": [
    {
     "name": "name",
@@ -1713,6 +1816,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": []
  },
  {
@@ -1722,6 +1826,7 @@ export const COMMANDS = [
   "usage": "<name>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "name",
@@ -1739,6 +1844,7 @@ export const COMMANDS = [
   "usage": "[add | remove] [name] [text]",
   "category": "Tickets",
   "level": "Admin",
+  "slash": true,
   "options": [
    {
     "name": "action",
@@ -1768,6 +1874,7 @@ export const COMMANDS = [
   "usage": "",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": []
  },
  {
@@ -1777,6 +1884,7 @@ export const COMMANDS = [
   "usage": "[user]",
   "category": "Tickets",
   "level": "Staff",
+  "slash": true,
   "options": [
    {
     "name": "user",
@@ -1792,6 +1900,7 @@ export const COMMANDS = [
   "usage": "<user> [reason]",
   "category": "Tickets",
   "level": "Moderator",
+  "slash": false,
   "options": [
    {
     "name": "user",
@@ -1812,6 +1921,7 @@ export const COMMANDS = [
   "usage": "<user>",
   "category": "Tickets",
   "level": "Moderator",
+  "slash": false,
   "options": [
    {
     "name": "user",
@@ -1827,6 +1937,7 @@ export const COMMANDS = [
   "usage": "<number>",
   "category": "Tickets",
   "level": "Staff",
+  "slash": false,
   "options": [
    {
     "name": "number",
