@@ -152,19 +152,10 @@ export const COMMANDS = [
   "aliases": [
    "premium"
   ],
-  "desc": "Show this server's plan and what it includes",
+  "desc": "Show this server's plan, what it includes and how to upgrade",
   "usage": "",
   "category": "General",
   "level": "Everyone",
-  "options": []
- },
- {
-  "name": "redeem",
-  "aliases": [],
-  "desc": "Turn on Premium here with a game pass you bought",
-  "usage": "",
-  "category": "General",
-  "level": "Admin",
   "options": []
  },
  {
