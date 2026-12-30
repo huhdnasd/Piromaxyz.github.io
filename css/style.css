@@ -88,7 +88,7 @@ section { padding: clamp(44px, 7vw, 88px) 0; }
 .btn.danger:hover { filter: brightness(1.1); }
 .btn.quiet { background: transparent; border-color: var(--line); }
 .btn.quiet:hover { background: var(--raised); }
-.btn.small { min-height: 36px; padding: 6px 13px; font-size: 0.92rem; border-radius: 8px; }
+.btn.small { white-space: nowrap; min-height: 36px; padding: 6px 13px; font-size: 0.92rem; border-radius: 8px; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; }
 .icon-btn:hover { background: var(--raised); }
@@ -108,12 +108,12 @@ site-header { display: block; position: sticky; top: 0; z-index: 50; min-height:
 .brand:hover { color: var(--text); }
 .brand img { width: 32px; height: 32px; }
 .nav { display: flex; gap: 4px; margin-right: auto; }
-.nav a { padding: 9px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; font-size: 0.98rem; text-decoration: none; }
+.nav a { white-space: nowrap; padding: 9px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; font-size: 0.98rem; text-decoration: none; }
 .nav a:hover { background: var(--raised); color: var(--text); }
 .nav a[aria-current] { color: var(--text); font-weight: 650; }
-.tools { display: flex; align-items: center; gap: 6px; }
+.tools { flex: none; display: flex; align-items: center; gap: 6px; }
 .menu-btn { display: none; }
-@media (max-width: 1040px) {
+@media (max-width: 1180px) {
     .bar { gap: 10px; }
     .brand { margin-right: auto; }
     .menu-btn { display: inline-grid; }
@@ -215,9 +215,21 @@ site-footer { display: block; border-top: 1px solid var(--line); background: var
 .tag.bad { background: var(--bad-soft); color: var(--bad); }
 .tag.hot { background: var(--accent-soft); color: var(--accent); }
 
+/* Piroma AI. The stage matches the picture's own backdrop, whose edges fade into it, and stays the same in both themes. */
+figure { margin: 0; }
+.ai-stage { display: grid; justify-items: center; gap: 10px; padding: clamp(20px, 3vw, 32px); border-radius: var(--radius); border: 1px solid #6d0f2c; background: linear-gradient(#300814, #2b0712 55%, #1a050c); color: #fff; box-shadow: var(--shadow); }
+.ai-stage img { width: min(440px, 100%); height: auto; mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+.ai-stage figcaption { font-size: 0.92rem; }
+.ai-prompt { justify-self: start; max-width: 34ch; padding: 11px 15px; border-radius: 14px 14px 14px 3px; background: #fdf0f0; color: #3a0012; font-weight: 550; }
+.ai-shot img { display: block; width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+.ai-shot figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; }
+.ai-styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ai-styles img { display: block; width: 100%; height: auto; margin-bottom: 14px; border-radius: var(--radius); background: var(--raised); }
+@media (max-width: 620px) { .ai-styles { grid-template-columns: minmax(0, 1fr); } .ai-styles img { max-width: 300px; } }
 /* Prices, reviews, people */
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .plan { display: grid; grid-template-rows: auto auto 1fr auto; gap: 16px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.plan .ticks { align-content: start; }
 .plan.pick { border: 2px solid var(--accent); padding: 25px; }
 .price { font: 750 2.5rem/1 var(--display); letter-spacing: -0.03em; }
 .price small { color: var(--muted); font: 500 1rem/1 var(--body); letter-spacing: 0; }

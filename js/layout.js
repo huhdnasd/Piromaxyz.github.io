@@ -9,9 +9,9 @@
     const here = location.pathname.split("/").pop() || "index.html";
     const link = ([href, text]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${text}</a>`;
     const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-    const NAV = [["features.html", "Features"], ["commands.html", "Commands"], ["preview.html", "Try it"], ["setup.html", "Setup"], ["premium.html", "Premium"], ["status.html", "Status"]];
+    const NAV = [["features.html", "Features"], ["commands.html", "Commands"], ["preview.html", "Try it"], ["setup.html", "Setup"], ["premium.html", "Premium"], ["ai.html", "Piroma AI"], ["status.html", "Status"]];
     const FOOT = {
-        Piroma: [["features.html", "Features"], ["commands.html", "Commands"], ["tickets.html", "Tickets"], ["preview.html", "Try it"], ["premium.html", "Premium"], ["dashboard.html", "Dashboard"]],
+        Piroma: [["features.html", "Features"], ["commands.html", "Commands"], ["tickets.html", "Tickets"], ["preview.html", "Try it"], ["premium.html", "Premium"], ["dashboard.html", "Dashboard"], ["ai.html", "Piroma AI"]],
         Help: [["setup.html", "Setup builder"], ["faq.html", "Questions"], ["support.html", "Support"], ["status.html", "Status"], ["changelog.html", "Changelog"]],
         About: [["about.html", "About"], ["team.html", "Team"], ["privacy.html", "Privacy"], ["tos.html", "Terms"]]
     };

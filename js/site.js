@@ -49,7 +49,7 @@ setInvite(DISCORD_APP_ID);
 const PAGES = [
     ["index.html", "Home", "What Piroma does"], ["features.html", "Features", "Everything the bot can do"], ["commands.html", "Commands", "Search every command"],
     ["preview.html", "Try it", "Use the commands in a pretend server"], ["setup.html", "Setup builder", "Make your setup commands"], ["dashboard.html", "Dashboard", "Manage your server"],
-    ["tickets.html", "Tickets", "How support tickets work"], ["premium.html", "Premium", "Plans and prices"], ["status.html", "Status", "Is the bot online?"], ["faq.html", "Questions", "Common answers"],
+    ["tickets.html", "Tickets", "How support tickets work"], ["premium.html", "Premium", "Plans and prices"], ["ai.html", "Piroma AI", "3D models and chat building for Roblox Studio"], ["status.html", "Status", "Is the bot online?"], ["faq.html", "Questions", "Common answers"],
     ["support.html", "Support", "Get help"], ["changelog.html", "Changelog", "What changed"], ["team.html", "Team", "Who makes Piroma"], ["about.html", "About", "Why it exists"], ["privacy.html", "Privacy", "What is stored"], ["tos.html", "Terms", "Rules for using it"]
 ];
 
