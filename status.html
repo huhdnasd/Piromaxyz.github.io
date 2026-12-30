@@ -2,119 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Piroma Status</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status | Piroma</title>
+<meta name="description" content="See whether Piroma is online right now.">
+<meta property="og:title" content="Status | Piroma">
+<meta property="og:description" content="See whether Piroma is online right now.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/status.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
 <script type="module" src="js/public-content.js"></script>
 <script type="module" src="js/bot-status.js"></script>
 </head>
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <span class="eyebrow">Service status</span>
-      <h1>Everything is running as expected.</h1>
-      <p>Current operational status of Piroma services and key systems.</p>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container">
-      <div class="content-panel live-bot-panel">
-        <span class="eyebrow">Live bot dashboard</span>
-        <h2>Discord bot status</h2>
-        <div class="status-grid live-bot-metrics">
-          <div class="status-card offline">
-            <h3>Connection</h3>
-            <p id="live-bot-status" aria-live="polite">Loading…</p>
-          </div>
-          <div class="status-card">
-            <h3>Current uptime</h3>
-            <p id="live-bot-uptime">—</p>
-          </div>
-          <div class="status-card">
-            <h3>Approved server members</h3>
-            <p id="live-approved-members">—</p>
-          </div>
-        </div>
-        <h3>Approved servers</h3>
-        <ul id="live-approved-servers" class="live-server-list" aria-live="polite">
-          <li>Loading approved server counts…</li>
-        </ul>
-        <p id="live-bot-last-seen" class="live-bot-last-seen">Waiting for live status.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container">
-      <h2>Published website service settings</h2>
-      <p>These site-maintained values remain separate from the live bot dashboard above.</p>
-      <div class="status-grid">
-        <div class="status-card online">
-          <h2>Bot</h2>
-          <p id="bot-status">Online</p>
-        </div>
-
-        <div class="status-card online">
-          <h2>API</h2>
-          <p id="api-status">Online</p>
-        </div>
-
-        <div class="status-card online">
-          <h2>Database</h2>
-          <p id="database-status">Online</p>
-        </div>
-
-        <div class="status-card online">
-          <h2>Discord</h2>
-          <p id="discord-status">Online</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container">
-      <div class="content-panel">
-        <h2>Recent incidents</h2>
-          <p id="incident-description">No incidents reported at this time.</p>
-      </div>
-    </div>
-  </section>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Status</h1><p class="lead">Checked live, every 15 seconds.</p></div></div></div>
+<section><div class="container stack" style="gap:32px">
+<div class="panel" id="live-status"><div class="status-now" role="status"><span class="pulse" data-live="pulse" aria-hidden="true"></span><div><h2 style="font-size:1.6rem" data-live="title">Checking…</h2><p class="muted" data-live="detail">Asking the bot.</p></div></div>
+<div data-live="server-box" hidden style="margin-top:28px"><h3 style="margin-bottom:12px">Servers</h3><ul class="lines" data-live="servers"></ul></div></div>
+<div class="split" style="align-items:start"><div class="stack"><h2 style="font-size:1.6rem">Posted by the team</h2><p class="muted">Updated by hand, so it may lag behind the live check above.</p></div>
+<ul class="lines"><li class="status-card online"><span>Bot</span><strong class="status-word" id="bot-status">Online</strong></li><li class="status-card online"><span>API</span><strong class="status-word" id="api-status">Online</strong></li><li class="status-card online"><span>Database</span><strong class="status-word" id="database-status">Online</strong></li><li class="status-card online"><span>Discord</span><strong class="status-word" id="discord-status">Online</strong></li></ul></div>
+<div class="split" style="align-items:start"><h2 style="font-size:1.6rem">Latest incident</h2><p id="incident-description">No incidents reported at this time.</p></div>
+</div></section>
 </main>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
-
+<site-footer></site-footer>
 </body>
 </html>

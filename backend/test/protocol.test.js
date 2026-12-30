@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateCommand, validateCommandResult, validateHeartbeat } from "../lib/protocol.js";
+import { validateHeartbeat, validateRequest, validateResponse } from "../lib/protocol.js";
 
 test("heartbeat validates and maps server fields", () => {
     const result = validateHeartbeat({
@@ -15,17 +15,18 @@ test("heartbeat validates and maps server fields", () => {
     });
 });
 
-test("commands require explicit allowlisting and structured arguments", () => {
-    assert.deepEqual(validateCommand({ command: "ping", arguments: {} }, ["ping"]).value, {
-        command: "ping",
-        arguments: {}
-    });
-    assert.match(validateCommand({ command: "shell", arguments: {} }, ["ping"]).error, /not enabled/);
-    assert.match(validateCommand({ command: "ping", arguments: { apiKey: "secret" } }, ["ping"]).error, /Do not store secrets/);
+test("only known requests reach the bot", () => {
+    assert.equal(validateRequest({ method: "servers" }).value.changes, false);
+    assert.equal(validateRequest({ method: "run", params: { command: "warn" } }).value.changes, true);
+    assert.match(validateRequest({ method: "eval" }).error, /isn't supported/);
+    assert.match(validateRequest({ method: "constructor" }).error, /isn't supported/);
+    assert.match(validateRequest({ method: "run", params: { command: "../x" } }).error, /valid command/);
+    assert.match(validateRequest({ method: "cases", params: { apiKey: "secret" } }).error, /Do not store secrets/);
 });
 
-test("command results are shape checked", () => {
-    assert.equal(validateCommandResult({ id: "request-id", success: true, result: { ok: true } }).error, undefined);
-    assert.match(validateCommandResult({ success: true }).error, /id/);
-    assert.match(validateCommandResult({ id: "request-id", success: true, result: 123 }).error, /JSON data or text/);
+test("bot responses are shape checked", () => {
+    assert.equal(validateResponse({ id: "a", ok: true, result: {} }).error, undefined);
+    assert.match(validateResponse({ ok: true, result: {} }).error, /id/);
+    assert.match(validateResponse({ id: "a", ok: true, result: 1 }).error, /result object/);
+    assert.equal(validateResponse({ id: "a", ok: false, error: "No" }).value.error, "No");
 });

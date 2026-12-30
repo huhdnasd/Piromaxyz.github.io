@@ -4,17 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Site Admin | Piroma</title>
+<title>Website settings | Piroma</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
 <script type="module" src="js/admin.js"></script>
 </head>
 <body>
-<main class="admin-shell">
+<site-header></site-header>
+<main id="main" class="admin-shell">
   <div class="admin-heading">
-    <a class="admin-home" href="index.html">Piroma /</a>
-    <span class="eyebrow">Private area</span>
-    <h1>Site administration</h1>
-    <p>Sign in to update public site information.</p>
+    <h1 style="font-size:2.4rem">Website settings</h1>
+    <p class="muted">Prices, reviews and status shown on the public site. Only Piroma’s owner can change these. To manage a server, use the <a href="dashboard.html">dashboard</a>.</p>
   </div>
 
   <p id="admin-message" class="admin-message" role="status" aria-live="polite"></p>
@@ -33,7 +35,7 @@
   <form id="admin-editor" class="admin-panel" hidden>
     <div class="admin-panel-heading">
       <h2>Public site content</h2>
-      <button id="admin-logout" class="btn secondary" type="button">Sign out</button>
+      <button id="admin-logout" class="btn quiet" type="button">Sign out</button>
     </div>
 
     <fieldset class="admin-fields">
@@ -73,7 +75,7 @@
     <fieldset class="admin-fields review-admin-fields">
       <legend>Community reviews</legend>
       <div id="admin-reviews"></div>
-      <button id="add-review" class="btn secondary" type="button">Add review</button>
+      <button id="add-review" class="btn quiet" type="button">Add review</button>
     </fieldset>
 
     <button class="btn primary save-admin" type="submit">Save and publish</button>

@@ -1,24 +1,47 @@
-s# Piroma
+# Piroma
 
-Meet Piroma: your Discord server's behind-the-scenes teammate. It helps keep a community welcoming, organized, and easier to run, so moderators can spend less time on repetitive tasks and more time with their members.
+The website and web dashboard for Piroma, a Discord bot for moderation, tickets, staff records and Roblox roles. The bot itself runs separately.
 
-## What Piroma does
+## What's here
 
-- **Helps your moderators:** use tools like `/warn`, `/mute`, and `/ban` to respond to problems and keep your server on track.
-- **Keeps support moving:** organize member requests with tickets, and close a ticket with `/ticket close`.
-- **Makes server activity easier to follow:** use `/logs` to look up member activity and keep an eye on important events.
-- **Helps you get started:** configure the bot with `/setup`, look up commands with `/help`, and set up verification with `/verification`.
-- **Adds useful day-to-day tools:** use `/topic-change` to request a channel topic update.
+- **Public site**: plain HTML, CSS and JavaScript on GitHub Pages. There is no build step.
+- **Dashboard** (`dashboard.html`): people sign in with Discord and manage the servers where the bot gives them staff access or higher. Every action runs through the bot as that person, so the bot's own access rules decide what is allowed.
+- **Website settings** (`admin.html`): prices, reviews and incidents. Owner only.
+- **Backend** (`backend/`): handles sign-in and passes requests to the bot. The bot connects out to it, so no ports need to be open on the bot's computer.
 
-Piroma brings moderation, support, logging, and automation together in one place. Whether you're handling a busy support queue or just want a little more order in your community, it's designed to make the routine parts of running a Discord server feel simpler.
+## Run the dashboard on your own computer
 
-## See Piroma in action
+You need Node 22 or newer and a copy of this repository on the same computer as the bot.
 
-Browse the [commands](./commands.html) and [features](./features.html), or check the [live service status](./status.html). Need a hand? Visit the [Piroma support server](https://discord.gg/TvcK4Ak4zN).
+```bash
+cd backend
+npm ci
+npm run local -- ~/Downloads/piroma-bot
+```
 
-## About this repository
+The first run adds `DASHBOARD_URL` and `DASHBOARD_SECRET` to the bot's `.env`. Restart the bot, then open the private link printed in the terminal. Only this computer can reach the dashboard, and that link signs in as the first ID in the bot's `OWNER_IDS`.
 
-This repository contains Piroma's website and live status and owner-dashboard services. The bot itself runs separately; this site describes the bot and provides its public-facing web tools.
+## Put it online so others can sign in
+
+1. In the Discord Developer Portal, open the bot's application and add `https://api.piroma.xyz/auth/discord/callback` as an OAuth2 redirect.
+2. Run `backend/migrations/` in order in the Supabase SQL Editor.
+3. Deploy `backend/` with `render.yaml` and fill in the values from `backend/.env.example` in your host's secret settings. Point `api.piroma.xyz` at it.
+4. In the bot's `.env`, set `DASHBOARD_URL=https://api.piroma.xyz` and set `DASHBOARD_SECRET` to the same value as the backend's `BOT_CONNECTION_SECRET`. Restart the bot.
+5. Put the bot's Application ID in `DISCORD_APP_ID` in `js/bot-dashboard-config.js`. Until then, the "Add Piroma" buttons open the support server unless the backend is online to supply it.
+
+## Update the command list
+
+`js/commands-data.js` is written from the bot's own code. After changing commands, run this in the bot's folder and give it the path to this repository:
+
+```bash
+npm run export-commands -- /path/to/Piromaxyz.github.io
+```
+
+## Tests
+
+```bash
+cd backend && npm test
+```
 
 ## Admin site setup
 

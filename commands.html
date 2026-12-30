@@ -2,177 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>Piroma Commands</title>
-
-<link rel="stylesheet"
-href="css/style.css">
-
-<script defer
-src="js/search.js">
-</script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands | Piroma</title>
+<meta name="description" content="Search all of Piroma’s commands, with who can use each one and what it needs.">
+<meta property="og:title" content="Commands | Piroma">
+<meta property="og:description" content="Search all of Piroma’s commands, with who can use each one and what it needs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/commands.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/commands.js"></script>
 </head>
-
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<section class="page-hero">
-
-<h1>Commands</h1>
-
-<p>
-Explore Piroma's verification, Roblox, server management, moderation, and utility commands.
-</p>
-
-</section>
-
-<section class="container" aria-label="Piroma commands">
-<input
-id="searchInput"
-class="search-bar"
-type="search"
-placeholder="Search commands..."
-aria-label="Search commands"
-autocomplete="off">
-<p id="noCommandResults" role="status" hidden>No commands match your search.</p>
-
-<section class="command-group">
-  <h2>Verification &amp; Profiles</h2>
-  <div class="grid">
-    <article class="card command"><h3>/verify</h3><p>Verify your Discord account.</p></article>
-    <article class="card command"><h3>/verification-panel</h3><p>Create a verification panel.</p></article>
-    <article class="card command"><h3>/profile status</h3><p>View a member's verification profile.</p></article>
-    <article class="card command"><h3>/profile reset</h3><p>Reset a member's verification profile.</p></article>
-    <article class="card command"><h3>/whois</h3><p>View information about a member.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Roblox Integration</h2>
-  <div class="grid">
-    <article class="card command"><h3>/roblox user</h3><p>Look up a Roblox user.</p></article>
-    <article class="card command"><h3>/roblox group</h3><p>Look up a Roblox group.</p></article>
-    <article class="card command"><h3>/sync</h3><p>Synchronize Roblox information and Discord roles.</p></article>
-    <article class="card command"><h3>/rank set</h3><p>Set a member's Roblox group rank.</p></article>
-    <article class="card command"><h3>/rank promote</h3><p>Promote a member.</p></article>
-    <article class="card command"><h3>/rank demote</h3><p>Demote a member.</p></article>
-    <article class="card command"><h3>/bind add</h3><p>Add a Roblox rank-to-Discord role binding.</p></article>
-    <article class="card command"><h3>/bind remove</h3><p>Remove a role binding.</p></article>
-    <article class="card command"><h3>/bind list</h3><p>View configured role bindings.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Server Configuration</h2>
-  <div class="grid">
-    <article class="card command"><h3>/config group</h3><p>Configure the Roblox group.</p></article>
-    <article class="card command"><h3>/config verified-role</h3><p>Set the verified role.</p></article>
-    <article class="card command"><h3>/config nickname-template</h3><p>Configure automatic nicknames.</p></article>
-    <article class="card command"><h3>/config log-channel</h3><p>Set the logging channel.</p></article>
-    <article class="card command"><h3>/config ticket-category</h3><p>Set the ticket category.</p></article>
-    <article class="card command"><h3>/config ticket-staff-role</h3><p>Set the ticket staff role.</p></article>
-    <article class="card command"><h3>/config welcome-channel</h3><p>Set the welcome channel.</p></article>
-    <article class="card command"><h3>/config welcome-message</h3><p>Configure welcome messages.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Messaging &amp; Announcements</h2>
-  <div class="grid">
-    <article class="card command"><h3>/dm</h3><p>Send a direct message to a member.</p></article>
-    <article class="card command"><h3>/say</h3><p>Send a message as Piroma.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Moderation</h2>
-  <div class="grid">
-    <article class="card command"><h3>/warn</h3><p>Issue a member warning.</p></article>
-    <article class="card command"><h3>/warnings</h3><p>View warning history.</p></article>
-    <article class="card command"><h3>/clearwarnings</h3><p>Clear member warnings.</p></article>
-    <article class="card command"><h3>/timeout</h3><p>Temporarily restrict a member.</p></article>
-    <article class="card command"><h3>/untimeout</h3><p>Remove a timeout.</p></article>
-    <article class="card command"><h3>/kick</h3><p>Remove a member from the server.</p></article>
-    <article class="card command"><h3>/ban</h3><p>Ban a member.</p></article>
-    <article class="card command"><h3>/unban</h3><p>Remove a member's ban.</p></article>
-    <article class="card command"><h3>/purge</h3><p>Bulk-delete messages.</p></article>
-    <article class="card command"><h3>/slowmode</h3><p>Configure channel slowmode.</p></article>
-    <article class="card command"><h3>/lockdown</h3><p>Restrict channel messaging.</p></article>
-    <article class="card command"><h3>/unlock</h3><p>Restore channel messaging.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Blacklist Management</h2>
-  <div class="grid">
-    <article class="card command"><h3>/blacklist add</h3><p>Add a member to the blacklist.</p></article>
-    <article class="card command"><h3>/blacklist remove</h3><p>Remove a member from the blacklist.</p></article>
-    <article class="card command"><h3>/blacklist list</h3><p>View blacklisted members.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Staff Records</h2>
-  <div class="grid">
-    <article class="card command"><h3>/note add</h3><p>Add an internal staff note.</p></article>
-    <article class="card command"><h3>/note list</h3><p>View staff notes.</p></article>
-    <article class="card command"><h3>/logs</h3><p>Access server activity logs.</p></article>
-    <article class="card command"><h3>/infraction</h3><p>View a member's infraction record.</p></article>
-    <article class="card command"><h3>/promotion</h3><p>Document a staff promotion.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Ticket Management</h2>
-  <div class="grid">
-    <article class="card command"><h3>/ticket panel</h3><p>Create a ticket panel.</p></article>
-    <article class="card command"><h3>/ticket close</h3><p>Close a support ticket.</p></article>
-    <article class="card command"><h3>/ticket add</h3><p>Add a member to a ticket.</p></article>
-  </div>
-</section>
-
-<section class="command-group">
-  <h2>Utilities</h2>
-  <div class="grid">
-    <article class="card command"><h3>/server</h3><p>Display server information.</p></article>
-    <article class="card command"><h3>/ping</h3><p>Check bot latency.</p></article>
-    <article class="card command"><h3>/help</h3><p>Display available commands.</p></article>
-  </div>
-</section>
-</section>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
-
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Commands</h1><p class="lead">Every command works as <code>/command</code> or <code>!command</code>. The label shows who can use it by default, and server owners can change that.</p></div></div></div>
+<section style="padding-top:0"><div class="container">
+<div class="finder"><div class="row" style="flex-wrap:nowrap"><input id="command-search" type="search" placeholder="Search, such as ban or ticket" aria-label="Search commands" autocomplete="off"><select id="command-level" aria-label="Who can use it" style="width:auto;max-width:46%"><option value="">Any level</option></select></div>
+<div class="chips" id="command-categories" role="group" aria-label="Category"></div><p id="command-count" class="muted" role="status"></p></div>
+<div id="command-list"><p>The command list needs JavaScript. In Discord, <code>/help</code> shows the same thing.</p></div>
+</div></section>
+</main>
+<site-footer></site-footer>
 </body>
 </html>

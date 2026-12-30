@@ -2,337 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Piroma | Discord Server Management</title>
-
-<meta name="description"
-content="Piroma is an all-in-one Discord bot for moderation, tickets, logging, automation, and community management.">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piroma | Discord moderation, tickets and Roblox roles</title>
+<meta name="description" content="Piroma is a Discord bot for moderation, support tickets, Roblox verification and staff records, with a web dashboard.">
+<meta property="og:title" content="Piroma | Discord moderation, tickets and Roblox roles">
+<meta property="og:description" content="Piroma is a Discord bot for moderation, support tickets, Roblox verification and staff records, with a web dashboard.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/demo.js"></script>
 <script type="module" src="js/public-content.js"></script>
 </head>
-
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="status.html">Status</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<main>
-  <section class="hero">
-    <div class="container hero-inner">
-      <div class="hero-copy">
-        <span class="badge">Trusted by growing communities</span>
-        <h1>Powerful moderation. Smarter support. Easier server management.</h1>
-        <p>
-          Piroma brings moderation, support tickets, logging, automation, and community tools
-          together in one polished Discord management experience.
-        </p>
-
-        <div class="hero-buttons">
-          <a href="#" class="btn primary">Add Piroma</a>
-          <a href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener noreferrer" class="btn secondary">Support Server</a>
-        </div>
-
-        <div class="hero-meta">
-          <div>
-            <strong>24/7</strong>
-            <span>uptime</span>
-          </div>
-          <div>
-            <strong id="member-count">487+</strong>
-            <span>members</span>
-          </div>
-          <div>
-            <strong id="community-rating">4.6/5</strong>
-            <span>community rating</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-panel" aria-label="Piroma dashboard overview">
-        <div class="dashboard-card">
-          <div class="panel-header">
-            <span class="dot dot-red"></span>
-            <span class="dot dot-yellow"></span>
-            <span class="dot dot-green"></span>
-          </div>
-
-          <div class="metric-grid">
-            <div class="mini-metric">
-              <span class="label">Tickets</span>
-              <strong>318</strong>
-            </div>
-            <div class="mini-metric">
-              <span class="label">Warnings</span>
-              <strong>127</strong>
-            </div>
-            <div class="mini-metric">
-              <span class="label">Actions</span>
-              <strong>96%</strong>
-            </div>
-          </div>
-
-          <div class="activity-list">
-            <div class="activity-row">
-              <span>Moderation</span>
-              <span class="status status-live">Live</span>
-            </div>
-            <div class="activity-row">
-              <span>Support tickets</span>
-              <span class="status status-live">Open</span>
-            </div>
-            <div class="activity-row">
-              <span>Audit logging</span>
-              <span class="status status-pending">Synced</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="logo-strip">
-    <div class="container trust-row">
-      <span>Trusted by communities</span>
-      <span>Creators</span>
-      <span>Gaming</span>
-      <span>Support teams</span>
-      <span>Roblox</span>
-    </div>
-  </section>
-
-  <section class="features">
-    <div class="container">
-      <div class="section-heading">
-        <span class="eyebrow">Built for growth</span>
-        <h2>Everything your server needs in one place</h2>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card featured">
-          <div class="icon">M</div>
-          <h3>Moderation</h3>
-          <p>Keep your community safe with automated moderation, filters, and instant action tools.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="icon">T</div>
-          <h3>Tickets</h3>
-          <p>Offer organized, professional support with custom ticket workflows and assignments.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="icon">L</div>
-          <h3>Logging</h3>
-          <p>Track changes, actions, and key events with detailed audit logs.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="icon">P</div>
-          <h3>Premium</h3>
-          <p>Unlock advanced tools and extra flexibility for larger communities and businesses.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="team-section" id="team">
-    <div class="container">
-      <div class="section-heading">
-        <span class="eyebrow">The Piroma crew</span>
-        <h2>Meet the people behind the community experience.</h2>
-      </div>
-
-      <div class="team-grid">
-        <article class="member-card">
-          <div class="member-avatar">AR</div>
-          <h3>1xr1l</h3>
-          <p>Founder &amp; Vision</p>
-        </article>
-        <article class="member-card">
-          <div class="member-avatar">SK</div>
-          <h3>Sunk1ss._.</h3>
-          <p>Web Developement (trial)</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="content-section" id="community-reviews" hidden>
-    <div class="container">
-      <div class="section-heading">
-        <span class="eyebrow">Community feedback</span>
-        <h2>What members are saying.</h2>
-      </div>
-      <div class="review-grid" id="review-list"></div>
-    </div>
-  </section>
-
-  <section class="showcase">
-    <div class="container split-layout">
-      <div class="showcase-copy">
-        <span class="eyebrow">Workflow automation</span>
-        <h2>Automate the repetitive work that slows everything down.</h2>
-        <p>
-          From welcome flows and role management to ticket triage and moderation insights,
-          Piroma gives your team more time to focus on the community instead of admin tasks.
-        </p>
-
-        <ul class="check-list">
-          <li>Smart role and permission automation</li>
-          <li>Instant moderation and anti-spam protection</li>
-          <li>Structured ticket workflows for support teams</li>
-          <li>Custom alerts and logging for key events</li>
-        </ul>
-      </div>
-
-      <div class="showcase-card">
-        <div class="mini-panel">
-          <div class="mini-panel-header">
-            <span>Server automation</span>
-            <span class="status status-live">Active</span>
-          </div>
-          <div class="progress-block">
-            <div class="progress-label">
-              <span>Auto moderation</span>
-              <strong>94%</strong>
-            </div>
-            <div class="progress-bar"><span></span></div>
-          </div>
-          <div class="progress-block">
-            <div class="progress-label">
-              <span>Support queue</span>
-              <strong>81%</strong>
-            </div>
-            <div class="progress-bar alt"><span></span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="steps">
-    <div class="container">
-      <div class="section-heading">
-        <span class="eyebrow">How it works</span>
-        <h2>Simple setup. Powerful results.</h2>
-      </div>
-
-      <div class="process-grid">
-        <div class="process-card">
-          <span class="step-number">01</span>
-          <h3>Invite</h3>
-          <p>Add Piroma to your server in seconds and choose the features you want enabled.</p>
-        </div>
-
-        <div class="process-card">
-          <span class="step-number">02</span>
-          <h3>Configure</h3>
-          <p>Set up moderation rules, ticket categories, roles, and your server preferences.</p>
-        </div>
-
-        <div class="process-card">
-          <span class="step-number">03</span>
-          <h3>Grow</h3>
-          <p>Monitor activity, automate repetitive tasks, and keep your community running smoothly.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="pricing-section" id="pricing">
-    <div class="container">
-      <div class="section-heading">
-        <span class="eyebrow">Plans</span>
-        <h2>Choose the right level for your server.</h2>
-      </div>
-
-      <div class="pricing-grid">
-        <article class="pricing-card">
-          <span class="tag included">Included</span>
-          <h3>Free</h3>
-          <div class="price"><span data-price="free">0</span> <small>Robux</small></div>
-          <ul>
-            <li>Basic moderation tools</li>
-            <li>Ticket support essentials</li>
-            <li>Core logging and alerts</li>
-          </ul>
-          <a href="#" class="btn secondary">Already included</a>
-        </article>
-
-        <article class="pricing-card featured">
-          <span class="tag">Most popular</span>
-          <h3>Premium</h3>
-          <div class="price"><span data-price="premium">500</span> <small>Robux</small></div>
-          <ul>
-            <li>Everything in Free</li>
-            <li>Advanced automation rules</li>
-            <li>Priority support queue</li>
-          </ul>
-          <a href="premium.html" class="btn primary">Upgrade to Premium</a>
-        </article>
-
-        <article class="pricing-card">
-          <span class="tag">Ultimate</span>
-          <h3>Premium+</h3>
-          <div class="price"><span data-price="ultimate">1000</span> <small>Robux</small></div>
-          <ul>
-            <li>Everything in Premium</li>
-            <li>Extra server management tools</li>
-            <li>Early access to new features</li>
-          </ul>
-          <a href="premium.html" class="btn secondary">Go Premium+</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-section">
-    <div class="container">
-      <div class="cta-panel">
-        <div>
-          <span class="eyebrow">Ready to upgrade?</span>
-          <h2>Build a cleaner, safer, more organized Discord community.</h2>
-        </div>
-
-        <div class="cta-actions">
-          <a href="#" class="btn primary">Add Piroma</a>
-          <a href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener noreferrer" class="btn secondary">Join the community</a>
-        </div>
-      </div>
-    </div>
-  </section>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="hero"><div class="container hero-grid">
+<div class="stack" style="gap:24px">
+<h1>Your moderators have enough to do.</h1>
+<p class="lead">Piroma handles the warnings, tickets, Roblox roles and paperwork of running a Discord server. Your staff get to talk to people again.</p>
+<div class="row"><a class="btn primary" href="support.html" data-invite>Add Piroma</a><a class="btn quiet" href="dashboard.html">Open the dashboard</a></div>
+<div class="facts"><div><strong id="member-count">487+</strong><span>members</span></div><div><strong id="community-rating">4.6/5</strong><span>community rating</span></div></div>
+</div>
+<div><div class="discord" data-demo></div><div class="tries" role="group" aria-label="Commands to try"><button class="chip" type="button" data-try="/warn @noah Posting invite links">Warn someone</button><button class="chip" type="button" data-try="/mute @noah 2h Cooling off">Mute for 2 hours</button><button class="chip" type="button" data-try="/ticket">Open a ticket</button><button class="chip" type="button" data-try="/verify">Verify with Roblox</button></div></div>
+</div></div>
+<section class="band"><div class="container">
+<div class="split"><div class="stack"><h2>Every action has a record</h2><p>Warn, mute, kick or ban, and Piroma numbers the case, posts it to your log and tells the member why. When someone appeals three months later, <code>/history</code> has the answer.</p><ul class="ticks"><li>Bans and mutes that end on their own</li><li>Filters for invites, spam, mass mentions and words</li><li>Nobody can act on someone above their own role</li></ul></div>
+<div class="discord" role="img" aria-label="Example of a Piroma message: Case #42: Tempban"><div style="padding:20px"><div class="message"><div class="face"><img src="assets/icon.svg" alt=""></div><div><header>Piroma <span class="app-tag">APP</span></header><div class="embed" style="border-left-color:#e03131"><b class="embed-title">Case #42: Tempban</b><dl><div class=""><dt>User</dt><dd><span class="mention">@noah</span></dd></div><div class=""><dt>Moderator</dt><dd><span class="mention">@maya</span></dd></div><div class="wide"><dt>Reason</dt><dd>Posting scam links after two warnings</dd></div><div class="wide"><dt>Length</dt><dd>7d, ends in 7 days</dd></div></dl></div></div></div></div></div></div>
+<div class="split flip"><div class="stack"><h2>Tickets that don’t get lost</h2><p>Members pick a topic, answer your questions and get a private channel. Staff claim it, set a priority and close it with a saved transcript. Quiet tickets can close themselves.</p><p><a href="tickets.html">See how tickets work</a></p></div>
+<div class="discord" role="img" aria-label="Example of a Piroma message: Appeal (#118)"><div style="padding:20px"><div class="message"><div class="face"><img src="assets/icon.svg" alt=""></div><div><header>Piroma <span class="app-tag">APP</span></header><div class="embed" style="border-left-color:#e8590c"><b class="embed-title">Appeal (#118)</b>Thanks for getting in touch. Tell us what you need and a staff member will reply here.<dl><div class="wide"><dt>What was the punishment?</dt><dd>A 7 day ban</dd></div><div class="wide"><dt>Why should it be removed?</dt><dd>My account was stolen and I have it back now.</dd></div></dl></div><div class="discord-buttons"><button class="go" tabindex="-1" disabled style="opacity:1">Claim</button><button class="stop" tabindex="-1" disabled style="opacity:1">Close</button></div></div></div></div></div></div>
+<div class="split"><div class="stack"><h2>Roblox ranks become Discord roles</h2><p>Members sign in on Roblox’s own site once. After that, their group rank sets their role in every server that uses Piroma. Promote someone from Discord and their group rank changes too.</p><ul class="ticks"><li>Match every rank to a role with one command</li><li>Accept or decline group join requests</li><li>Nicknames that follow your format</li></ul></div>
+<div class="discord" role="img" aria-label="Example of a Piroma message: Promotion"><div style="padding:20px"><div class="message"><div class="face"><img src="assets/icon.svg" alt=""></div><div><header>Piroma <span class="app-tag">APP</span></header><div class="embed" style="border-left-color:#2f9e44"><b class="embed-title">Promotion</b><dl><div class=""><dt>Staff member</dt><dd><span class="mention">@eli</span></dd></div><div class=""><dt>By</dt><dd><span class="mention">@maya</span></dd></div><div class="wide"><dt>Change</dt><dd>Trainee → <b>Officer</b></dd></div><div class="wide"><dt>Reason</dt><dd>Four great weeks</dd></div></dl></div></div></div></div></div></div>
+</div></section>
+<section><div class="container split"><div class="stack"><h2>Run it from the browser</h2><p>Sign in with Discord and you’ll see the servers where you’re staff. Search cases, work through tickets, change settings and run commands, with the same permissions you have in Discord.</p><div class="row"><a class="btn primary" href="dashboard.html">Open the dashboard</a></div></div>
+<div class="mock" role="img" aria-label="Example of the ticket list in the dashboard"><p class="mock-head">Open tickets</p><div class="mock-row"><b>#118</b><span>Appeal from noah</span><span class="tag bad">Urgent</span></div><div class="mock-row"><b>#117</b><span>Report a member from sam</span><span class="tag warn">High</span></div><div class="mock-row"><b>#115</b><span>General support from ava</span><span class="tag">With maya</span></div><p class="mock-foot">Example data</p></div></div></section>
+<section class="band"><div class="container split" style="align-items:start"><div class="stack"><h2>Ready in about three steps</h2><p class="muted">The setup builder writes the commands for you.</p><p><a class="btn" href="setup.html">Open the setup builder</a></p></div>
+<ol class="steps"><li><div><h3>Add the bot</h3><p>Then drag its role above the roles it should manage.</p></div></li><li><div><h3>Say who’s who</h3><p>Point Piroma at your staff roles and log channels.</p><code class="code">!config modrole @Moderator
+!config modlog #mod-log</code></div></li><li><div><h3>Post your panels</h3><p>Members can open tickets and verify right away.</p><code class="code">!ticketpanel
+!verifypanel</code></div></li></ol></div></section>
+<section id="community-reviews" hidden><div class="container stack"><h2>What members say</h2><div class="reviews" id="review-list"></div></div></section>
+<section id="pricing"><div class="container stack" style="gap:28px"><h2>Plans</h2><div class="plans"><article class="plan"><div><h3>Free</h3><p class="muted">For getting a server in order.</p></div><p class="price"><span data-price="free">0</span> <small>Robux</small></p><ul class="ticks"><li>Core moderation tools</li><li>Ticket system essentials</li><li>Logging and alerts</li></ul><a class="btn quiet" href="support.html" data-invite>Add Piroma</a></article><article class="plan pick"><div><h3>Premium</h3><p class="muted">For busy servers that need more.</p></div><p class="price"><span data-price="premium">500</span> <small>Robux</small></p><ul class="ticks"><li>Everything in Free</li><li>Advanced automation rules</li><li>Priority support</li></ul><a class="btn primary" href="premium.html">Get Premium</a></article><article class="plan"><div><h3>Premium+</h3><p class="muted">For the largest communities.</p></div><p class="price"><span data-price="ultimate">1000</span> <small>Robux</small></p><ul class="ticks"><li>Everything in Premium</li><li>Extra server management tools</li><li>Early access to new features</li></ul><a class="btn quiet" href="premium.html">Get Premium+</a></article></div></div></section>
+<section id="team" style="padding-top:0"><div class="container stack" style="gap:28px"><h2>Who makes Piroma</h2><div class="people"><article class="person"><div class="face" aria-hidden="true">1x</div><div><h3>1xr1l</h3><p class="muted">Founder and vision</p></div></article><article class="person"><div class="face" aria-hidden="true">Su</div><div><h3>Sunk1ss._.</h3><p class="muted">Web development (trial)</p></div></article></div></div></section>
+<section class="band closing"><div class="container"><h2 style="max-width:18ch">Give your staff a quieter week.</h2><div class="row"><a class="btn primary" href="support.html" data-invite>Add Piroma</a><a class="btn quiet" href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener">Join the support server</a></div></div></section>
 </main>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
-
+<site-footer></site-footer>
 </body>
 </html>

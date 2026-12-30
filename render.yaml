@@ -31,8 +31,6 @@ services:
         sync: false
       - key: APPROVED_GUILD_IDS
         sync: false
-      - key: BOT_ALLOWED_COMMANDS
-        sync: false
       - key: BOT_LOG_RETENTION_DAYS
         value: "30"
       - key: BOT_COMMAND_RETENTION_DAYS

@@ -2,76 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Piroma Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try it | Piroma</title>
+<meta name="description" content="Use Piroma’s commands in a pretend Discord channel, without adding it to a server.">
+<meta property="og:title" content="Try it | Piroma">
+<meta property="og:description" content="Use Piroma’s commands in a pretend Discord channel, without adding it to a server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/preview.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/demo.js"></script>
 </head>
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <span class="eyebrow">Preview</span>
-      <h1>See Piroma in action before adding it to your server.</h1>
-      <p>Explore the features, workflows, and tools that help communities run better support, moderation, and automation.</p>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container">
-      <div class="gallery-grid">
-        <article class="card screenshot">
-          <h3>Ticket system</h3>
-          <img src="assets/screenshots/tickets.png" alt="Ticket System">
-          <p>Organized support and transcript exports.</p>
-        </article>
-
-        <article class="card screenshot">
-          <h3>Logging</h3>
-          <img src="assets/screenshots/logs.png" alt="Logging">
-          <p>Track moderation and server events.</p>
-        </article>
-
-        <article class="card screenshot">
-          <h3>Moderation</h3>
-          <img src="assets/screenshots/moderation.png" alt="Moderation">
-          <p>Manage members using modern slash commands.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Try Piroma right here</h1><p class="lead">This is a pretend channel. Type a command or pick one below. Nothing is sent anywhere.</p></div></div></div>
+<section style="padding-top:0"><div class="narrow" style="width:min(860px,100% - 40px)"><div class="discord" data-demo></div>
+<div class="tries" role="group" aria-label="Commands to try"><button class="chip" type="button" data-try="/warn @noah Posting invite links">Warn someone</button><button class="chip" type="button" data-try="/mute @noah 2h Cooling off">Mute for 2 hours</button><button class="chip" type="button" data-try="/ticket">Open a ticket</button><button class="chip" type="button" data-try="/verify">Verify with Roblox</button><button class="chip" type="button" data-try="/automod">See the filters</button><button class="chip" type="button" data-try="/infract noah Warning Missed two shifts">Record an infraction</button><button class="chip" type="button" data-try="/help">List everything</button></div>
+<p class="muted" style="margin-top:22px">After opening a ticket, try <code>/claim</code>, <code>/priority high</code> and <code>/close</code>.</p></div></section><section class="band closing"><div class="container"><h2 style="max-width:18ch">Like it? Use it for real.</h2><div class="row"><a class="btn primary" href="support.html" data-invite>Add Piroma</a><a class="btn quiet" href="setup.html">Plan your setup</a></div></div></section>
 </main>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
-
+<site-footer></site-footer>
 </body>
 </html>

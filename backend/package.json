@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "local": "node local.js",
     "test": "node --test"
   },
   "dependencies": {

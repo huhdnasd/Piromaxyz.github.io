@@ -34,11 +34,11 @@ function renderSettings(settings) {
         reviewList.replaceChildren();
         for (const review of settings.reviews) {
             const article = document.createElement("article");
-            article.className = "review-card";
+            article.className = "panel";
 
             const rating = document.createElement("p");
             rating.className = "review-rating";
-            rating.textContent = `${Number(review.rating)} / 5`;
+            rating.textContent = `${"★".repeat(Math.max(1, Math.min(5, Number(review.rating) || 1)))} ${Number(review.rating)} out of 5`;
 
             const quote = document.createElement("blockquote");
             quote.textContent = review.text;

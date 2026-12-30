@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup builder | Piroma</title>
+<meta name="description" content="Choose what you want and get the exact commands to set up Piroma in your server.">
+<meta property="og:title" content="Setup builder | Piroma">
+<meta property="og:description" content="Choose what you want and get the exact commands to set up Piroma in your server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/setup.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/setup.js"></script>
+</head>
+<body>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Build your setup</h1><p class="lead">Fill in your role and channel names. You’ll get the commands to paste into Discord, in the right order.</p></div></div></div>
+<section style="padding-top:12px"><div class="container builder">
+<form id="setup-form">
+<fieldset><legend>Your team</legend><div class="pair"><div class="field"><label for="s-adminrole">Admin role</label><input id="s-adminrole" name="adminrole" placeholder="Admin" autocomplete="off" value="Admin"></div><div class="field"><label for="s-modrole">Moderator role</label><input id="s-modrole" name="modrole" placeholder="Moderator" autocomplete="off" value="Moderator"></div><div class="field"><label for="s-staffrole">Staff role</label><input id="s-staffrole" name="staffrole" placeholder="Staff" autocomplete="off" value="Staff"></div><div class="field"><label for="s-prefix">Command prefix</label><input id="s-prefix" name="prefix" placeholder="!" autocomplete="off" value="!" maxlength="5"></div></div></fieldset>
+<fieldset><legend>Logs</legend><div class="pair"><div class="field"><label for="s-modlog">Moderation cases</label><input id="s-modlog" name="modlog" placeholder="mod-log" autocomplete="off" value="mod-log"></div><div class="field"><label for="s-serverlog">Joins, edits and deletions</label><input id="s-serverlog" name="serverlog" placeholder="server-log" autocomplete="off" value="server-log"></div></div></fieldset>
+<fieldset><legend>What will you use?</legend>
+<label class="check"><input type="checkbox" name="tickets" checked><span>Tickets<small>Private channels for support and reports</small></span></label><div class="pair" data-needs="tickets" style="margin:6px 0 16px"><div class="field"><label for="s-ticketlog">Transcript channel</label><input id="s-ticketlog" name="ticketlog" placeholder="ticket-log" autocomplete="off" value="ticket-log"></div><div class="field"><label for="s-ticketlimit">Open tickets per person</label><select id="s-ticketlimit" name="ticketlimit"><option>1</option><option>2</option><option>3</option><option>5</option></select></div><div class="field"><label for="s-autoclose">Close quiet tickets</label><select id="s-autoclose" name="autoclose"><option value="">Never</option><option value="1d">After 1 day</option><option value="3d">After 3 days</option><option value="7d">After 7 days</option></select></div></div>
+<label class="check"><input type="checkbox" name="roblox"><span>Roblox<small>Verification and roles from group ranks</small></span></label><div class="pair" data-needs="roblox" style="margin:6px 0 16px"><div class="field"><label for="s-verifiedrole">Verified role</label><input id="s-verifiedrole" name="verifiedrole" placeholder="Verified" autocomplete="off" value="Verified"></div><div class="field"><label for="s-group">Roblox group ID</label><input id="s-group" name="group" placeholder="1234567" autocomplete="off" inputmode="numeric"></div></div>
+<label class="check"><input type="checkbox" name="staff"><span>Staff records<small>Promotions, infractions and leave</small></span></label><div class="pair" data-needs="staff" style="margin:6px 0 16px"><div class="field"><label for="s-stafflog">Staff log</label><input id="s-stafflog" name="stafflog" placeholder="staff-log" autocomplete="off" value="staff-log"></div><div class="field"><label for="s-promotions">Promotion posts</label><input id="s-promotions" name="promotions" placeholder="promotions" autocomplete="off" value="promotions"></div><div class="field"><label for="s-infractions">Infraction posts</label><input id="s-infractions" name="infractions" placeholder="infractions" autocomplete="off" value="infractions"></div><div class="field"><label for="s-loachannel">Leave requests</label><input id="s-loachannel" name="loachannel" placeholder="leave-requests" autocomplete="off" value="leave-requests"></div></div></fieldset>
+<fieldset><legend>Automod</legend><label class="check"><input type="checkbox" name="invites" checked><span>Remove server invites<small>Links to other Discord servers</small></span></label><label class="check"><input type="checkbox" name="spam" checked><span>Stop spam<small>Six messages in five seconds</small></span></label><div class="field" style="max-width:260px;margin-top:8px"><label for="s-mentions">Mentions allowed per message</label><select id="s-mentions" name="mentions"><option value="">No limit</option><option value="5" selected>4</option><option value="8">7</option><option value="10">9</option></select></div></fieldset>
+</form>
+<div class="builder-out panel stack"><div class="row spread"><h2 style="font-size:1.35rem">Your commands</h2><span class="tag" id="setup-count" role="status"></span></div><p class="muted">Send these one at a time, as the server owner. Pick the real role or channel when Discord suggests it, so the mention works.</p><ul id="setup-commands"></ul><div class="row"><button class="btn primary" id="setup-copy" type="button">Copy all</button><button class="btn quiet" id="setup-reset" type="button">Start over</button></div></div>
+</div></section>
+<section class="band"><div class="container split" style="align-items:start"><h2>Before you start</h2><ul class="ticks"><li>Move Piroma’s role above every role it gives out and every member it moderates.</li><li>Run the panel commands in the channel where the panel should appear.</li><li><code>/keys</code> opens a private form for your Roblox group key. Never post a key in chat.</li><li>Would you rather click? The <a href="dashboard.html">dashboard</a> has the same settings.</li></ul></div></section>
+</main>
+<site-footer></site-footer>
+</body>
+</html>

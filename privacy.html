@@ -1,160 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>Privacy Policy | Piroma</title>
-
-<link rel="stylesheet"
-href="css/style.css">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy | Piroma</title>
+<meta name="description" content="What Piroma stores, why, and how to have it removed.">
+<meta property="og:title" content="Privacy policy | Piroma">
+<meta property="og:description" content="What Piroma stores, why, and how to have it removed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/privacy.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
 </head>
-
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<section class="page-hero">
-
-<h1>Privacy Policy</h1>
-
-<p>
-Last Updated: November 2026
-</p>
-
-</section>
-
-<section>
-
-<div class="card legal-card">
-
-<h2>Information We Collect</h2>
-
-<p>
-Piroma may collect server configuration data,
-ticket information, moderation records,
-and other information necessary for
-providing bot functionality.
-</p>
-
-</div>
-
-<div class="card legal-card">
-
-<h2>How Information Is Used</h2>
-
-<p>
-Collected information is used solely to
-provide, improve, and maintain Piroma's
-services and features.
-</p>
-
-</div>
-
-<div class="card legal-card">
-
-<h2>Data Storage</h2>
-
-<p>
-Data may be stored for operational purposes,
-including moderation history, ticket support,
-logging features, and server settings.
-</p>
-
-</div>
-
-<div class="card legal-card">
-
-<h2>Live bot dashboard and owner administration</h2>
-
-<p>
-The public status page displays the bot's online/offline state, uptime,
-and server names and aggregate member counts only for servers approved
-by the Piroma operator. The private dashboard uses Discord OAuth2 to
-verify the configured owner account. The backend uses the Discord OAuth
-access token only to verify that account and does not store the token.
-It stores owner dashboard settings, command arguments and results, and
-bot logs in the configured Supabase project. Dashboard sessions use
-secure, HTTP-only cookies and expire after eight hours. Logs are
-automatically deleted after 30 days and command records after 90 days
-by default; the operator may configure these periods. Do not send
-passwords, tokens, API keys, or other credentials through bot logs,
-settings, or commands.
-</p>
-
-</div>
-
-<div class="card legal-card">
-
-<h2>Data Sharing</h2>
-
-<p>
-Piroma does not sell user data.
-Information is only shared when required
-by law or necessary for platform operation.
-</p>
-
-</div>
-
-<div class="card legal-card">
-
-<h2>Data Removal Requests</h2>
-
-<p>
-Server owners may contact the Piroma team
-through the official support server to
-request removal of stored data where
-applicable.
-</p>
-
-</div>
-
-<div class="card legal-card">
-
-<h2>Contact</h2>
-
-<p>
-Support Server:
-https://discord.gg/TvcK4Ak4zN
-</p>
-
-</div>
-
-</section>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
-
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Privacy policy</h1><p class="lead">Last updated December 2026</p></div></div></div>
+<section><div class="narrow prose">
+<h2>What the bot stores</h2><p>For each server: its settings, access rules, moderation cases, staff notes, infractions, leave requests, staff history and ticket details. These include Discord user IDs and the reasons staff write.</p><p>If you verify with Roblox, Piroma stores your Discord and Roblox user IDs together. It uses Roblox’s own sign-in and doesn’t keep your password or Roblox sign-in tokens. You can remove the link with <code>/unlink</code>.</p><p>Servers can choose channels where Piroma posts logs, including edited and deleted messages, and ticket transcripts. Those posts stay in that Discord server.</p>
+<h2>How it’s used</h2><p>Only to provide, maintain and improve Piroma’s features.</p>
+<h2>The dashboard</h2><p>The dashboard uses Discord sign-in to learn your Discord user ID and username. The Discord access token is used once for that and isn’t stored. A secure cookie keeps you signed in for up to eight hours.</p><p>The bot checks your access each time. You only see servers where you’re staff, and only the records your role allows. Changes made in the dashboard are recorded with your user ID, the command and its inputs. By default, logs are deleted after 30 days and command records after 90 days.</p>
+<h2>The status page</h2><p>It shows whether the bot is online and for how long. Server names and member counts appear only for servers the Piroma operator has approved.</p>
+<h2>In your browser</h2><p>Your theme and setup builder answers are saved in your own browser. Fonts and one code library load from the jsDelivr network, and public site content loads from Supabase, so those services see your IP address.</p>
+<h2>Sharing</h2><p>Piroma doesn’t sell user data. Information is shared only when the law requires it or when it’s needed to run the service.</p>
+<h2>Removal</h2><p>Server owners can ask for stored data to be removed through the <a href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener">support server</a>, where applicable.</p>
+</div></section>
+</main>
+<site-footer></site-footer>
 </body>
 </html>

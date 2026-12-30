@@ -1,97 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>404 | Piroma</title>
-
-<link rel="stylesheet"
-href="css/style.css">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>Page not found | Piroma</title>
+<meta name="description" content="That page doesn’t exist.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Page not found | Piroma">
+<meta property="og:description" content="That page doesn’t exist.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/404.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
 </head>
-
 <body>
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<div class="error-page">
-
-<div class="error-card">
-
-<h1>
-404
-</h1>
-
-<h2>
-Page Not Found
-</h2>
-
-<p>
-The page you're looking for doesn't exist,
-was moved, or is temporarily unavailable.
-</p>
-
-<div class="hero-buttons">
-
-<a
-href="index.html"
-class="btn primary">
-
-Return Home
-
-</a>
-
-<a
-href="https://discord.gg/TvcK4Ak4zN"
-target="_blank"
-rel="noopener noreferrer"
-class="btn secondary">
-
-Support Server
-
-</a>
-
-</div>
-
-</div>
-
-</div>
-
-</body>
-
-</html>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>That page isn’t here</h1><p class="lead">It may have moved, or the address has a typo.</p><div class="row"><a class="btn primary" href="index.html">Go home</a><button class="btn quiet" type="button" data-palette>Search the site</button></div></div></div></div>
+</main>
+<site-footer></site-footer>
 </body>
 </html>

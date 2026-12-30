@@ -2,105 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About Piroma</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Piroma</title>
+<meta name="description" content="Why Piroma exists and how it treats your server.">
+<meta property="og:title" content="About | Piroma">
+<meta property="og:description" content="Why Piroma exists and how it treats your server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/about.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
 </head>
 <body>
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <span class="eyebrow">About Piroma</span>
-      <h1>Built for communities that want better moderation and smoother support.</h1>
-      <p>Piroma was created to make server management easier, cleaner, and more automated without sacrificing quality or control.</p>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container two-col">
-      <div class="content-panel">
-        <h2>Our mission</h2>
-        <p>We believe Discord communities deserve tools that are powerful enough for serious moderation, simple enough for everyday use, and reliable enough to scale with growing communities.</p>
-        <p>Whether you run a gaming community, support network, or public server, Piroma gives your staff the structure they need to respond faster, manage rules consistently, and automate the repetitive tasks that distract from real engagement.</p>
-      </div>
-
-      <div class="content-panel accent-panel">
-        <h3>What Piroma helps with</h3>
-        <ul class="info-list">
-          <li>Moderation tools that keep activity organized and consistent</li>
-          <li>Ticket systems that make support feel professional</li>
-          <li>Action logging for transparency and accountability</li>
-          <li>Server automation to reduce repetitive admin work</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container">
-      <div class="section-heading">
-        <span class="eyebrow">Why communities choose it</span>
-        <h2>Power, flexibility, and a smoother experience.</h2>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card">
-          <div class="icon">S</div>
-          <h3>Simple setup</h3>
-          <p>Launch in minutes and customize the parts of Piroma that matter most to your community.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="icon">A</div>
-          <h3>Automation first</h3>
-          <p>Reduce repetitive work with rules, alerts, and streamlined workflows built for busy staff.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="icon">R</div>
-          <h3>Reliable support</h3>
-          <p>Keep your team informed with structured moderation and ticket systems they can trust.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="icon">G</div>
-          <h3>Growth ready</h3>
-          <p>Piroma scales as your server grows, helping you keep quality high while your community expands.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Built for the people who keep servers running</h1><p class="lead">Good moderation is mostly listening to people. The rest is admin, and that’s the part Piroma takes on.</p></div></div></div>
+<section><div class="narrow prose"><h2>What it’s for</h2><p>Piroma puts moderation, tickets, Roblox roles and staff records in one bot, so your team has one set of commands to learn and one history to check.</p><h2>How it behaves</h2><ul class="ticks"><li>Nobody can use it to act on someone at or above their own role.</li><li>Members are told why something happened to them.</li><li>Server owners decide who can use every command.</li><li>Each server’s settings and records are kept apart.</li></ul><h2>Who it’s for</h2><p>Gaming communities, Roblox groups, support servers, and anyone whose staff are volunteers with limited time.</p></div></section><section class="band closing"><div class="container"><h2 style="max-width:18ch">Come and say hello.</h2><div class="row"><a class="btn quiet" href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener">Join the support server</a><a class="btn quiet" href="support.html" data-invite>Add Piroma</a></div></div></section>
 </main>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
+<site-footer></site-footer>
 </body>
 </html>

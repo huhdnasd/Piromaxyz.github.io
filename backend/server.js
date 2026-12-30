@@ -2,7 +2,7 @@ import "dotenv/config";
 
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
-import { URL } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -10,18 +10,14 @@ import helmet from "helmet";
 import { WebSocket, WebSocketServer } from "ws";
 import {
     parseCookies,
-    redactJson,
     redactText,
     safeEqual,
     signValue,
     validateJsonObject,
     verifyValue
 } from "./lib/security.js";
-import {
-    validateCommand,
-    validateCommandResult,
-    validateHeartbeat
-} from "./lib/protocol.js";
+import { validateHeartbeat, validateRequest, validateResponse } from "./lib/protocol.js";
+import { memoryStore, supabaseStore } from "./lib/store.js";
 
 function required(name) {
     const value = process.env[name]?.trim();
@@ -44,21 +40,24 @@ function readOrigin(name, fallback) {
 }
 
 const isProduction = process.env.NODE_ENV === "production";
+// Local mode is started by local.js. It only listens on this computer, signs in with a
+// private link instead of Discord, serves the website itself and keeps records in memory.
+const isLocal = process.env.DASHBOARD_LOCAL === "1";
+if (isLocal && isProduction) throw new Error("Local mode can't run in production.");
 const config = {
     port: Number.parseInt(process.env.PORT ?? "3000", 10),
     publicOrigin: readOrigin("PUBLIC_ORIGIN", "http://localhost:8000"),
     apiPublicUrl: readOrigin("API_PUBLIC_URL", "http://localhost:3000"),
-    discordClientId: required("DISCORD_CLIENT_ID"),
-    discordClientSecret: required("DISCORD_CLIENT_SECRET"),
+    discordClientId: isLocal ? "" : required("DISCORD_CLIENT_ID"),
+    discordClientSecret: isLocal ? "" : required("DISCORD_CLIENT_SECRET"),
     ownerDiscordId: required("OWNER_DISCORD_ID"),
     sessionSecret: required("SESSION_SECRET"),
     botConnectionSecret: required("BOT_CONNECTION_SECRET"),
-    supabaseUrl: required("SUPABASE_URL"),
-    supabaseServiceRoleKey: required("SUPABASE_SERVICE_ROLE_KEY"),
+    supabaseUrl: isLocal ? "" : required("SUPABASE_URL"),
+    supabaseServiceRoleKey: isLocal ? "" : required("SUPABASE_SERVICE_ROLE_KEY"),
+    localKey: isLocal ? required("DASHBOARD_LOCAL_KEY") : "",
     approvedGuildIds: new Set((process.env.APPROVED_GUILD_IDS ?? "")
         .split(",").map((id) => id.trim()).filter(Boolean)),
-    allowedCommands: [...new Set((process.env.BOT_ALLOWED_COMMANDS ?? "")
-        .split(",").map((command) => command.trim()).filter(Boolean))],
     botLogRetentionDays: Number.parseInt(process.env.BOT_LOG_RETENTION_DAYS ?? "30", 10),
     botCommandRetentionDays: Number.parseInt(process.env.BOT_COMMAND_RETENTION_DAYS ?? "90", 10),
     secureCookies: isProduction,
@@ -69,7 +68,7 @@ const config = {
 };
 
 if (!/^\d{17,20}$/.test(config.ownerDiscordId)) throw new Error("OWNER_DISCORD_ID must be a Discord user ID.");
-if (!/^\d{17,20}$/.test(config.discordClientId)) throw new Error("DISCORD_CLIENT_ID must be a Discord application ID.");
+if (!isLocal && !/^\d{17,20}$/.test(config.discordClientId)) throw new Error("DISCORD_CLIENT_ID must be a Discord application ID.");
 if (config.sessionSecret.length < 32) throw new Error("SESSION_SECRET must contain at least 32 characters.");
 if (config.botConnectionSecret.length < 32) throw new Error("BOT_CONNECTION_SECRET must contain at least 32 characters.");
 if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) throw new Error("PORT must be a valid TCP port.");
@@ -79,33 +78,35 @@ for (const [name, days] of [
 ]) {
     if (!Number.isInteger(days) || days < 1 || days > 3650) throw new Error(`${name} must be between 1 and 3650 days.`);
 }
-if (!/^https?:\/\//.test(config.supabaseUrl)) throw new Error("SUPABASE_URL must be an HTTP(S) URL.");
+if (!isLocal && !/^https?:\/\//.test(config.supabaseUrl)) throw new Error("SUPABASE_URL must be an HTTP(S) URL.");
 for (const guildId of config.approvedGuildIds) {
     if (!/^\d{17,20}$/.test(guildId)) throw new Error("APPROVED_GUILD_IDS must contain only Discord server IDs.");
 }
 if (config.approvedGuildIds.size > 500) throw new Error("APPROVED_GUILD_IDS may contain at most 500 server IDs.");
-for (const command of config.allowedCommands) {
-    if (!/^[a-z][a-z0-9:_-]{0,63}$/.test(command)) throw new Error(`Invalid BOT_ALLOWED_COMMANDS entry: ${command}`);
-}
-
-const supabase = createClient(config.supabaseUrl, config.supabaseServiceRoleKey, {
+const store = isLocal ? memoryStore() : supabaseStore(createClient(config.supabaseUrl, config.supabaseServiceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false }
-});
+}));
 const app = express();
 const server = createServer(app);
 const websocketServer = new WebSocketServer({
     noServer: true,
-    maxPayload: 16 * 1024,
+    maxPayload: 1024 * 1024,
     perMessageDeflate: false
 });
-const pendingCommands = new Map();
+const pendingRequests = new Map();
 let activeBot = null;
 let lastHeartbeatAt = 0;
 let currentBotStartedAt = null;
+let botClientId = null;
 
 app.disable("x-powered-by");
 app.set("trust proxy", isProduction ? 1 : false);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }));
+if (isLocal) {
+    // Another site could point its own domain at this computer, so only accept the real address.
+    app.use((request, response, next) => (request.headers.host === new URL(config.publicOrigin).host
+        ? next() : response.status(403).send("Open the dashboard at its localhost address.")));
+}
 app.use((request, response, next) => {
     const origin = request.get("origin");
     if (origin === config.publicOrigin) {
@@ -131,7 +132,7 @@ const authLimiter = rateLimit({
 });
 const apiLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 120,
+    limit: 240,
     standardHeaders: "draft-8",
     legacyHeaders: false
 });
@@ -159,21 +160,30 @@ function clearCookie(response, name, path = "/") {
 function getSession(request) {
     const cookie = parseCookies(request.headers.cookie).get(config.sessionCookie);
     const session = verifyValue(cookie, config.sessionSecret);
-    if (!session || session.userId !== config.ownerDiscordId || typeof session.csrf !== "string") return null;
+    if (!session || !/^\d{17,20}$/.test(session.userId ?? "") || typeof session.csrf !== "string") return null;
     return session;
 }
 
-function requireOwner(request, response, next) {
+const isOwner = (session) => safeEqual(session.userId, config.ownerDiscordId);
+
+/** Anyone signed in with Discord. The bot decides which servers and actions they get. */
+function requireUser(request, response, next) {
     const session = getSession(request);
-    if (!session) return response.status(401).json({ error: "Sign in with the configured owner Discord account." });
-    request.ownerSession = session;
+    if (!session) return response.status(401).json({ error: "Sign in with Discord first." });
+    request.userSession = session;
     next();
+}
+
+/** Only whoever runs Piroma, for anything that covers more than one server. */
+function requireOwner(request, response, next) {
+    requireUser(request, response, () => (isOwner(request.userSession)
+        ? next() : response.status(403).json({ error: "Only Piroma's owner can see that." })));
 }
 
 function requireCsrf(request, response, next) {
     const origin = request.get("origin");
     const csrf = request.get("x-csrf-token");
-    if (origin !== config.publicOrigin || !safeEqual(csrf, request.ownerSession.csrf)) {
+    if (origin !== config.publicOrigin || !safeEqual(csrf, request.userSession.csrf)) {
         return response.status(403).json({ error: "Request verification failed." });
     }
     next();
@@ -204,54 +214,57 @@ function publicStatusPayload(status, guildRows) {
     };
 }
 
-function throwDatabaseError(error, operation) {
-    if (!error) return;
-    const wrapped = new Error(`Supabase operation failed: ${operation}`);
-    wrapped.cause = error;
-    throw wrapped;
-}
+const addLog = (level, message) => store.addLog(level, redactText(message));
+const logFailure = (operation) => (error) => console.error(`Could not ${operation}:`, error.message, error.cause?.message ?? "");
 
-async function addLog(level, message) {
-    const { error } = await supabase.from("bot_dashboard_logs").insert({
-        level,
-        message: redactText(message)
-    });
-    throwDatabaseError(error, "write bot log");
-}
+const botIsOnline = () => activeBot?.readyState === WebSocket.OPEN && Date.now() - lastHeartbeatAt <= config.heartbeatMaxAgeMs;
 
-async function getBotSettings() {
-    const { data, error } = await supabase
-        .from("bot_dashboard_settings")
-        .select("settings")
-        .eq("id", "primary")
-        .maybeSingle();
-    throwDatabaseError(error, "read bot settings");
-    return data?.settings ?? {};
-}
-
-function sendBotMessage(message) {
-    if (!activeBot || activeBot.readyState !== WebSocket.OPEN) return false;
-    activeBot.send(JSON.stringify(message));
-    return true;
-}
-
-function rejectPendingCommands(reason) {
-    for (const [id, pending] of pendingCommands) {
+function rejectPending(reason) {
+    for (const [id, pending] of pendingRequests) {
         clearTimeout(pending.timeout);
-        pendingCommands.delete(id);
-        void supabase.from("bot_dashboard_commands")
-            .update({ status: "failed", result: { error: reason }, completed_at: new Date().toISOString() })
-            .eq("id", id)
-            .then(({ error }) => {
-                if (error) console.error("Could not mark interrupted bot command as failed:", error.message);
-            });
-        pending.reject(Object.assign(new Error(reason), { status: 503 }));
+        pendingRequests.delete(id);
+        pending.reject(Object.assign(new Error(reason), { status: 503, expose: true }));
     }
+}
+
+/** Sends one question to the bot and waits for its answer. */
+function askBot(method, params, userId) {
+    const mine = [...pendingRequests.values()].filter((pending) => pending.userId === userId).length;
+    if (mine >= 10) throw Object.assign(new Error("Too many requests at once. Wait a moment and try again."), { status: 429, expose: true });
+    if (!botIsOnline()) throw Object.assign(new Error("The bot isn't connected right now."), { status: 503, expose: true });
+    const id = randomUUID();
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            pendingRequests.delete(id);
+            reject(Object.assign(new Error("The bot took too long to answer."), { status: 504, expose: true }));
+        }, 30000);
+        pendingRequests.set(id, { resolve, reject, timeout, userId });
+        activeBot.send(JSON.stringify({ type: "request", id, method, params, userId }));
+    });
 }
 
 app.get("/healthz", (_request, response) => response.json({ status: "ok" }));
 
+function startSession(response, user) {
+    const session = {
+        userId: user.id,
+        username: typeof user.username === "string" ? user.username.slice(0, 100) : "Owner",
+        csrf: randomBytes(32).toString("base64url"),
+        exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60
+    };
+    setCookie(response, config.sessionCookie, signValue(session, config.sessionSecret), { path: "/", maxAge: 8 * 60 * 60 });
+    response.redirect(303, `${config.publicOrigin}/dashboard.html`);
+}
+
+if (isLocal) {
+    app.get("/auth/local", (request, response) => {
+        if (!safeEqual(request.query.key, config.localKey)) return response.status(403).send("Use the full link shown in the terminal.");
+        startSession(response, { id: config.ownerDiscordId, username: "Owner" });
+    });
+}
+
 app.get("/auth/discord", (request, response) => {
+    if (isLocal) return response.status(404).send("Open the private link shown in the terminal to sign in.");
     const state = randomBytes(32).toString("base64url");
     const signedState = signValue({ state, exp: Math.floor(Date.now() / 1000) + 600 }, config.sessionSecret);
     setCookie(response, config.stateCookie, signedState, { path: "/auth/discord/callback", maxAge: 600 });
@@ -273,7 +286,7 @@ app.get("/auth/discord/callback", asyncRoute(async (request, response) => {
         return response.status(400).send("Discord sign-in could not be verified. Return to the bot dashboard and try again.");
     }
     if (typeof request.query.error === "string" || typeof request.query.code !== "string") {
-        return response.redirect(303, `${config.publicOrigin}/bot-admin.html?login=cancelled`);
+        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=cancelled`);
     }
 
     const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
@@ -290,12 +303,12 @@ app.get("/auth/discord/callback", asyncRoute(async (request, response) => {
     });
     if (!tokenResponse.ok) {
         console.error("Discord OAuth code exchange failed:", tokenResponse.status);
-        return response.redirect(303, `${config.publicOrigin}/bot-admin.html?login=failed`);
+        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
     }
     const tokenData = await tokenResponse.json();
     if (typeof tokenData.access_token !== "string") {
         console.error("Discord OAuth response did not contain an access token.");
-        return response.redirect(303, `${config.publicOrigin}/bot-admin.html?login=failed`);
+        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
     }
 
     const userResponse = await fetch("https://discord.com/api/users/@me", {
@@ -304,174 +317,97 @@ app.get("/auth/discord/callback", asyncRoute(async (request, response) => {
     });
     if (!userResponse.ok) {
         console.error("Discord identity lookup failed:", userResponse.status);
-        return response.redirect(303, `${config.publicOrigin}/bot-admin.html?login=failed`);
+        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
     }
     const user = await userResponse.json();
-    if (typeof user.id !== "string" || !safeEqual(user.id, config.ownerDiscordId)) {
-        clearCookie(response, config.sessionCookie);
-        return response.redirect(303, `${config.publicOrigin}/bot-admin.html?login=denied`);
+    if (!/^\d{17,20}$/.test(user.id ?? "")) {
+        return response.redirect(303, `${config.publicOrigin}/dashboard.html?login=failed`);
     }
 
-    const session = {
-        userId: user.id,
-        username: typeof user.username === "string" ? user.username.slice(0, 100) : "Discord owner",
-        csrf: randomBytes(32).toString("base64url"),
-        exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60
-    };
-    setCookie(response, config.sessionCookie, signValue(session, config.sessionSecret), {
-        path: "/",
-        maxAge: 8 * 60 * 60
-    });
-    response.redirect(303, `${config.publicOrigin}/bot-admin.html`);
+    startSession(response, user);
 }));
 
 app.get("/auth/logout", (_request, response) => response.status(405).json({ error: "Use POST to sign out." }));
-app.post("/auth/logout", requireOwner, requireCsrf, (_request, response) => {
+app.post("/auth/logout", requireUser, requireCsrf, (_request, response) => {
     clearCookie(response, config.sessionCookie);
     response.status(204).end();
 });
 
 app.get("/api/public/status", asyncRoute(async (_request, response) => {
-    const { data: status, error: statusError } = await supabase
-        .from("bot_dashboard_status")
-        .select("online, started_at, last_heartbeat")
-        .eq("id", "primary")
-        .maybeSingle();
-    throwDatabaseError(statusError, "read public bot status");
-
-    let guildRows = [];
-    if (config.approvedGuildIds.size) {
-        const { data, error } = await supabase
-            .from("bot_dashboard_guilds")
-            .select("guild_name, member_count")
-            .in("guild_id", [...config.approvedGuildIds])
-            .order("guild_name", { ascending: true });
-        throwDatabaseError(error, "read approved server member counts");
-        guildRows = data ?? [];
-    }
-    const connected = activeBot?.readyState === WebSocket.OPEN &&
-        Date.now() - lastHeartbeatAt <= config.heartbeatMaxAgeMs;
+    const status = await store.getStatus();
+    const guildRows = config.approvedGuildIds.size ? await store.getGuilds([...config.approvedGuildIds]) : [];
+    const connected = botIsOnline();
     response.setHeader("Cache-Control", "no-store");
-    response.json(publicStatusPayload({
-        ...status,
-        online: connected,
-        started_at: connected ? currentBotStartedAt : status?.started_at,
-        last_heartbeat: connected ? new Date(lastHeartbeatAt).toISOString() : status?.last_heartbeat
-    }, guildRows));
+    response.json({
+        ...publicStatusPayload({
+            ...status,
+            online: connected,
+            started_at: connected ? currentBotStartedAt : status?.started_at,
+            last_heartbeat: connected ? new Date(lastHeartbeatAt).toISOString() : status?.last_heartbeat
+        }, guildRows ?? []),
+        clientId: botClientId
+    });
 }));
 
 app.get("/api/session", (request, response) => {
     const session = getSession(request);
     response.setHeader("Cache-Control", "no-store");
-    if (!session) return response.json({ authenticated: false });
+    if (!session) return response.json({ authenticated: false, local: isLocal });
     response.json({
         authenticated: true,
+        local: isLocal,
+        botConnected: botIsOnline(),
+        owner: isOwner(session),
         user: { id: session.userId, username: session.username },
         csrfToken: session.csrf,
         expiresAt: session.exp * 1000
     });
 });
 
-app.get("/api/admin", requireOwner, asyncRoute(async (_request, response) => {
-    const settings = await getBotSettings();
-    response.setHeader("Cache-Control", "no-store");
-    response.json({ settings, allowedCommands: config.allowedCommands });
-}));
-
-app.put("/api/admin/settings", requireOwner, requireCsrf, asyncRoute(async (request, response) => {
-    const settings = request.body?.settings;
-    const validationError = validateJsonObject(settings, 8192);
-    if (validationError) return response.status(400).json({ error: validationError });
-
-    const { error } = await supabase.from("bot_dashboard_settings").upsert({
-        id: "primary",
-        settings,
-        updated_at: new Date().toISOString()
-    }, { onConflict: "id" });
-    throwDatabaseError(error, "save bot settings");
-
-    if (activeBot?.readyState === WebSocket.OPEN) {
-        sendBotMessage({ type: "settings_update", settings });
-    }
-    await addLog("info", "Bot settings updated from the owner dashboard.");
-    response.json({ saved: true, botConnected: activeBot?.readyState === WebSocket.OPEN });
-}));
-
-app.get("/api/admin/logs", requireOwner, asyncRoute(async (request, response) => {
+app.get("/api/owner/logs", requireOwner, asyncRoute(async (request, response) => {
     const parsedLimit = Number.parseInt(String(request.query.limit ?? "100"), 10);
     const limit = Number.isInteger(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 200) : 100;
-    const { data, error } = await supabase
-        .from("bot_dashboard_logs")
-        .select("id, level, message, created_at")
-        .order("created_at", { ascending: false })
-        .limit(limit);
-    throwDatabaseError(error, "read private bot logs");
+    const logs = await store.getLogs(limit);
     response.setHeader("Cache-Control", "no-store");
-    response.json({ logs: data ?? [] });
+    response.json({ logs });
 }));
 
-app.post("/api/admin/commands", requireOwner, requireCsrf, asyncRoute(async (request, response) => {
-    const validation = validateCommand(request.body, config.allowedCommands);
-    if (validation.error) return response.status(400).json({ error: validation.error });
-    if (!activeBot || activeBot.readyState !== WebSocket.OPEN ||
-        Date.now() - lastHeartbeatAt > config.heartbeatMaxAgeMs) {
-        return response.status(503).json({ error: "The bot is offline or has not sent a recent heartbeat." });
-    }
+app.post("/api/bot", requireUser, requireCsrf, asyncRoute(async (request, response) => {
+    const { error, value } = validateRequest(request.body);
+    if (error) return response.status(400).json({ error });
+    const { userId } = request.userSession;
+    response.setHeader("Cache-Control", "no-store");
+    if (!value.changes) return response.json(await askBot(value.method, value.params, userId));
 
     const id = randomUUID();
-    const command = validation.value;
-    const { error } = await supabase.from("bot_dashboard_commands").insert({
-        id,
-        command: command.command,
-        arguments: command.arguments,
-        requested_by: request.ownerSession.userId,
-        status: "pending"
-    });
-    throwDatabaseError(error, "record bot command");
-
-    const resultPromise = new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => {
-            pendingCommands.delete(id);
-            const result = { error: "The bot did not respond before the command timed out." };
-            void supabase.from("bot_dashboard_commands")
-                .update({ status: "failed", result, completed_at: new Date().toISOString() })
-                .eq("id", id)
-                .then(({ error: updateError }) => {
-                    if (updateError) console.error("Could not mark timed out bot command as failed:", updateError.message);
-                });
-            reject(Object.assign(new Error(result.error), { status: 504 }));
-        }, 30000);
-        pendingCommands.set(id, { resolve, reject, timeout, command: command.command });
-    });
-
-    if (!sendBotMessage({
-        type: "command",
-        id,
-        command: command.command,
-        arguments: command.arguments
-    })) {
-        const pending = pendingCommands.get(id);
-        if (pending) {
-            clearTimeout(pending.timeout);
-            pendingCommands.delete(id);
-        }
-        const { error: updateError } = await supabase.from("bot_dashboard_commands")
-            .update({ status: "failed", result: { error: "Bot connection closed." }, completed_at: new Date().toISOString() })
-            .eq("id", id);
-        throwDatabaseError(updateError, "mark unsent bot command as failed");
-        return response.status(503).json({ error: "The bot connection closed before the command could be sent." });
+    const name = value.method === "run" ? value.params.command : value.method.toLowerCase();
+    await store.startCommand({ id, command: name, arguments: value.params, requested_by: userId });
+    try {
+        const result = await askBot(value.method, value.params, userId);
+        const worked = result.ok !== false;
+        await store.finishCommand(id, worked ? "completed" : "failed", { ok: worked });
+        await addLog(worked ? "info" : "warn", `${name} ${worked ? "ran" : "was refused"} from the dashboard in server ${value.params.guildId}.`);
+        response.json(result);
+    } catch (failure) {
+        await store.finishCommand(id, "failed", { error: failure.message }).catch(logFailure("save a failed command"));
+        throw failure;
     }
-
-    const result = await resultPromise;
-    response.json({ id, ...result });
 }));
 
+if (isLocal) {
+    const site = fileURLToPath(new URL("..", import.meta.url));
+    // Only the website's public files. Encoded paths don't match, so they can't reach the backend.
+    const isPublic = /^\/(?:[\w-]+\.(?:html|txt|xml)|(?:css|js|assets)\/[\w./-]+)?$/;
+    app.use((request, response, next) => (isPublic.test(request.path) ? next() : response.sendStatus(404)));
+    app.use(express.static(site, { dotfiles: "ignore", setHeaders: (response) => response.setHeader("Cache-Control", "no-cache") }));
+}
+
 app.use((error, request, response, _next) => {
-    console.error("API request failed:", error?.stack ?? error);
+    if (!error?.expose) console.error("API request failed:", error?.stack ?? error, error?.cause ?? "");
     if (response.headersSent) return;
     const status = Number.isInteger(error?.status) ? error.status : 500;
     response.status(status).json({
-        error: status >= 500 ? "The request could not be completed." : error.message
+        error: status >= 500 && !error.expose ? "The request could not be completed." : error.message
     });
 });
 
@@ -522,16 +458,8 @@ websocketServer.on("connection", (websocket) => {
             lastHeartbeatAt = 0;
             currentBotStartedAt = null;
             if (previousBot && previousBot !== websocket) previousBot.close(4001, "Replaced by a new bot connection");
-            void getBotSettings()
-                .then((settings) => {
-                    if (websocket.readyState === WebSocket.OPEN) websocket.send(JSON.stringify({ type: "settings_update", settings }));
-                })
-                .catch((error) => {
-                    console.error("Could not send current settings to bot:", error.message);
-                    websocket.close(1011, "Could not load bot settings");
-                });
             void addLog("info", "Authenticated bot connection established.")
-                .catch((error) => console.error("Could not record bot connection:", error.message));
+                .catch(logFailure("record the bot connection"));
             websocket.send(JSON.stringify({ type: "authenticated" }));
             return;
         }
@@ -547,40 +475,16 @@ websocketServer.on("connection", (websocket) => {
             const startedAt = validation.value.startedAt;
             const heartbeatAt = Date.now();
             currentBotStartedAt = startedAt;
+            botClientId = validation.value.clientId;
             lastHeartbeatAt = heartbeatAt;
             const approvedGuilds = validation.value.guilds
                 .filter((guild) => config.approvedGuildIds.has(guild.guild_id));
+            const at = new Date(heartbeatAt).toISOString();
             void (async () => {
-                const { error: statusError } = await supabase.from("bot_dashboard_status").upsert({
-                    id: "primary",
-                    online: true,
-                    started_at: startedAt,
-                    last_heartbeat: new Date(heartbeatAt).toISOString()
-                }, { onConflict: "id" });
-                throwDatabaseError(statusError, "update bot heartbeat");
-
-                if (approvedGuilds.length) {
-                    const { error: guildError } = await supabase.from("bot_dashboard_guilds").upsert(
-                        approvedGuilds.map((guild) => ({ ...guild, updated_at: new Date(heartbeatAt).toISOString() })),
-                        { onConflict: "guild_id" }
-                    );
-                    throwDatabaseError(guildError, "update approved server counts");
-                    const ids = approvedGuilds.map(({ guild_id }) => guild_id);
-                    const stale = [...config.approvedGuildIds].filter((id) => !ids.includes(id));
-                    if (stale.length) {
-                        const { error } = await supabase.from("bot_dashboard_guilds").delete().in("guild_id", stale);
-                        throwDatabaseError(error, "remove inactive approved servers");
-                    }
-                } else if (config.approvedGuildIds.size) {
-                    const { error } = await supabase.from("bot_dashboard_guilds")
-                        .delete().in("guild_id", [...config.approvedGuildIds]);
-                    throwDatabaseError(error, "remove inactive approved servers");
-                }
-                if (websocket.readyState === WebSocket.OPEN) websocket.send(JSON.stringify({ type: "heartbeat_ack" }));
-            })().catch((error) => {
-                console.error("Could not persist bot heartbeat:", error.message);
-                if (websocket.readyState === WebSocket.OPEN) websocket.send(JSON.stringify({ type: "error", error: "Heartbeat could not be stored." }));
-            });
+                await store.setOnline(startedAt, at);
+                if (config.approvedGuildIds.size) await store.setGuilds(approvedGuilds, [...config.approvedGuildIds], at);
+            })().catch(logFailure("save the bot heartbeat"));
+            websocket.send(JSON.stringify({ type: "heartbeat_ack" }));
             return;
         }
 
@@ -590,30 +494,23 @@ websocketServer.on("connection", (websocket) => {
                 return;
             }
             void addLog(message.level, message.message)
-                .catch((error) => console.error("Could not persist bot log:", error.message));
+                .catch(logFailure("save a bot log"));
             return;
         }
 
-        if (message.type === "command_result") {
-            const validation = validateCommandResult(message);
+        if (message.type === "response") {
+            const validation = validateResponse(message);
             if (validation.error) {
                 websocket.close(4002, validation.error);
                 return;
             }
-            const pending = pendingCommands.get(validation.value.id);
+            const { id, ok, result, error } = validation.value;
+            const pending = pendingRequests.get(id);
             if (!pending) return;
             clearTimeout(pending.timeout);
-            pendingCommands.delete(validation.value.id);
-            const result = redactJson(validation.value.result);
-            const status = validation.value.success ? "completed" : "failed";
-            void supabase.from("bot_dashboard_commands")
-                .update({ status, result, completed_at: new Date().toISOString() })
-                .eq("id", validation.value.id)
-                .then(({ error }) => {
-                    throwDatabaseError(error, "save bot command result");
-                    pending.resolve({ success: validation.value.success, result });
-                })
-                .catch((error) => pending.reject(error));
+            pendingRequests.delete(id);
+            if (ok) pending.resolve(result);
+            else pending.reject(Object.assign(new Error(error), { status: 422, expose: true }));
             return;
         }
 
@@ -625,23 +522,18 @@ websocketServer.on("connection", (websocket) => {
         if (activeBot !== websocket) return;
         activeBot = null;
         currentBotStartedAt = null;
-        const lastHeartbeat = new Date(lastHeartbeatAt || Date.now()).toISOString();
-        void supabase.from("bot_dashboard_status")
-            .update({ online: false, last_heartbeat: lastHeartbeat })
-            .eq("id", "primary")
-            .then(({ error }) => {
-                if (error) console.error("Could not mark bot offline:", error.message);
-            });
-        void addLog("warn", "Bot connection closed.")
-            .catch((error) => console.error("Could not record bot disconnect:", error.message));
-        rejectPendingCommands("The bot disconnected before the command completed.");
+        const lastSeen = new Date(lastHeartbeatAt || Date.now()).toISOString();
+        void store.setOffline(lastSeen).catch(logFailure("mark the bot offline"));
+        void addLog("warn", "Bot connection closed.").catch(logFailure("record the bot disconnect"));
+        rejectPending("The bot disconnected before it could answer.");
     });
 
     websocket.on("error", (error) => console.error("Bot WebSocket error:", error.message));
 });
 
-server.listen(config.port, () => {
-    console.log(`Piroma bot dashboard API listening on port ${config.port}`);
+server.listen(config.port, ...(isLocal ? ["127.0.0.1"] : []), () => {
+    if (isLocal) console.log(`\nOpen your dashboard:\n  ${config.publicOrigin}/auth/local?key=${config.localKey}\n\nThat link signs you in, so don't share it. Press Ctrl+C to stop.\n`);
+    else console.log(`Piroma bot dashboard API listening on port ${config.port}`);
 }).on("error", (error) => {
     console.error("Could not start Piroma bot dashboard API:", error.message);
     process.exitCode = 1;
@@ -651,13 +543,7 @@ const retentionTimer = setInterval(() => {
     const now = Date.now();
     const logCutoff = new Date(now - config.botLogRetentionDays * 86400000).toISOString();
     const commandCutoff = new Date(now - config.botCommandRetentionDays * 86400000).toISOString();
-    void Promise.all([
-        supabase.from("bot_dashboard_logs").delete().lt("created_at", logCutoff),
-        supabase.from("bot_dashboard_commands").delete().lt("created_at", commandCutoff)
-    ]).then(([logs, commands]) => {
-        throwDatabaseError(logs.error, "prune expired bot logs");
-        throwDatabaseError(commands.error, "prune expired bot commands");
-    }).catch((error) => console.error("Could not prune expired dashboard records:", error.message));
+    void store.prune(logCutoff, commandCutoff).catch(logFailure("prune old records"));
 }, 60 * 60 * 1000);
 retentionTimer.unref();
 

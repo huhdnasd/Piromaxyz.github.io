@@ -58,7 +58,7 @@ function addReview(review = { name: "", rating: 5, text: "" }) {
 
     const removeButton = document.createElement("button");
     removeButton.type = "button";
-    removeButton.className = "btn secondary remove-review";
+    removeButton.className = "btn small quiet remove-review";
     removeButton.textContent = "Remove review";
     removeButton.addEventListener("click", () => row.remove());
 

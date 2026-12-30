@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /bot-admin.html
+Disallow: /dashboard.html
 
-Sitemap:
-https://piroma.xyz/sitemap.xml
+Sitemap: https://piroma.xyz/sitemap.xml

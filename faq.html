@@ -2,84 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Piroma FAQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions | Piroma</title>
+<meta name="description" content="Answers about adding Piroma, permissions, tickets, Roblox verification and Premium.">
+<meta property="og:title" content="Questions | Piroma">
+<meta property="og:description" content="Answers about adding Piroma, permissions, tickets, Roblox verification and Premium.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piroma.xyz/faq.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="css/style.css">
-<script defer src="js/faq.js"></script>
+<script src="js/layout.js"></script>
+<script type="module" src="js/site.js"></script>
 </head>
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo-wrap">
-      <div class="logo-mark">P</div>
-      <div class="logo">Piroma</div>
-    </div>
-
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="features.html">Features</a></li>
-      <li><a href="preview.html">Preview</a></li>
-      <li><a href="commands.html">Commands</a></li>
-      <li><a href="index.html#team">Team</a></li>
-      <li><a href="premium.html">Premium</a></li>
-    </ul>
-
-    <a href="#" class="invite-btn">Add Bot</a>
-  </div>
-</nav>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <span class="eyebrow">Frequently asked</span>
-      <h1>Answers to the questions we hear most.</h1>
-      <p>Helpful information on setup, premium, support, and common community questions.</p>
-    </div>
-  </section>
-
-  <section class="content-section">
-    <div class="container">
-      <div class="faq-container">
-        <div class="faq-item">
-          <button class="faq-question">How do I add Piroma?</button>
-          <div class="faq-answer">Use the Add Bot button found throughout the website.</div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question">How does Premium work?</button>
-          <div class="faq-answer">Purchase a Roblox Gamepass, open a ticket, and verify ownership.</div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question">How do ticket transcripts work?</button>
-          <div class="faq-answer">Piroma can generate transcript records when tickets are closed.</div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question">How do I report bugs?</button>
-          <div class="faq-answer">Use the support server and create a support ticket.</div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question">Where can I get support?</button>
-          <div class="faq-answer">Join https://discord.gg/TvcK4Ak4zN.</div>
-        </div>
-      </div>
-    </div>
-  </section>
+<site-header></site-header>
+<noscript><nav class="container row"><a href="index.html">Piroma</a><a href="features.html">Features</a><a href="premium.html">Premium</a><a href="faq.html">Questions</a><a href="support.html">Support</a></nav></noscript>
+<main id="main">
+<div class="page-head"><div class="container"><div class="stack"><h1>Common questions</h1><p class="lead">Can’t find yours? Ask in the support server.</p></div></div></div><section><div class="narrow faq"><details open><summary>How do I add Piroma?</summary><p>Press <b>Add Piroma</b> at the top of any page. Then use the <a href="setup.html">setup builder</a> to get your first commands.</p></details><details><summary>Why won’t it ban, mute or give roles?</summary><p>Its role is probably too low. In Server Settings, under Roles, drag Piroma’s role above every role it gives out and every member it moderates.</p></details><details><summary>Who can use the dashboard?</summary><p>Anyone who is staff in a server that has Piroma. You sign in with Discord, and can only do what you’re already allowed to do there. Access rules are only for the server owner.</p></details><details><summary>Can I choose who uses each command?</summary><p>Yes. The server owner can run <code>/access</code>, or use the Access page in the dashboard.</p></details><details><summary>How does Roblox verification work?</summary><p>You sign in on Roblox’s own website, so Piroma never sees your password. It keeps your Roblox and Discord IDs. Run <code>/unlink</code> to undo it.</p></details><details><summary>What happens when a ticket closes?</summary><p>A transcript is saved, the member is asked for a rating, and the channel is deleted a day later unless your server changed that. Staff can reopen it until then.</p></details><details><summary>How does Premium work?</summary><p>Buy the Roblox game pass, open a ticket in the support server, and staff will check you own it. See <a href="premium.html">Premium</a>.</p></details><details><summary>How do I report a bug?</summary><p>Open a ticket in the <a href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener">support server</a>. Say what you did, what happened and what you expected.</p></details><p style="margin-top:30px"><a class="btn quiet" href="https://discord.gg/TvcK4Ak4zN" target="_blank" rel="noopener">Join the support server</a></p></div></section>
 </main>
-
-<footer>
-  <p>© 2026 Piroma</p>
-
-  <div class="footer-links">
-    <a href="privacy.html">Privacy</a>
-    <a href="tos.html">Terms</a>
-    <a href="support.html">Support</a>
-  </div>
-</footer>
-
+<site-footer></site-footer>
 </body>
 </html>

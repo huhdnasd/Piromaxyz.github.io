@@ -33,36 +33,32 @@ export function validateHeartbeat(value) {
             member_count: guild.memberCount
         });
     }
-    return { value: { startedAt: new Date(startedAtMs).toISOString(), guilds } };
+    const clientId = typeof value.clientId === "string" && SNOWFLAKE.test(value.clientId) ? value.clientId : null;
+    return { value: { startedAt: new Date(startedAtMs).toISOString(), guilds, clientId } };
 }
 
-export function validateCommand(value, allowedCommands) {
-    if (!isPlainObject(value) || typeof value.command !== "string" || !COMMAND_NAME.test(value.command)) {
+/** What the dashboard may ask the bot. "run" and the other changes are recorded. */
+const READS = ["servers", "overview", "cases", "tickets", "staff", "settings", "access", "commands", "members"];
+const CHANGES = ["run", "setAccess", "reviewLeave"];
+
+export function validateRequest(value) {
+    if (!isPlainObject(value) || typeof value.method !== "string" || ![...READS, ...CHANGES].includes(value.method)) {
+        return { error: "That request isn't supported." };
+    }
+    const params = value.params ?? {};
+    const error = validateJsonObject(params, 8192);
+    if (error) return { error };
+    if (value.method === "run" && (typeof params.command !== "string" || !COMMAND_NAME.test(params.command))) {
         return { error: "A valid command name is required." };
     }
-    if (!allowedCommands.includes(value.command)) return { error: "That bot command is not enabled." };
-    const args = value.arguments === undefined ? {} : value.arguments;
-    const error = validateJsonObject(args, 4096);
-    if (error) return { error };
-    return { value: { command: value.command, arguments: args } };
+    return { value: { method: value.method, params, changes: CHANGES.includes(value.method) } };
 }
 
-export function validateCommandResult(value) {
-    if (!isPlainObject(value) || typeof value.id !== "string" || typeof value.success !== "boolean") {
-        return { error: "Command result must include an id and success flag." };
+export function validateResponse(value) {
+    if (!isPlainObject(value) || typeof value.id !== "string" || typeof value.ok !== "boolean") {
+        return { error: "A response must include an id and an ok flag." };
     }
-    const result = value.result ?? null;
-    if (result !== null && !isPlainObject(result) && !Array.isArray(result) && typeof result !== "string") {
-        return { error: "Command result must be JSON data or text." };
-    }
-    let serialized;
-    try {
-        serialized = JSON.stringify(result);
-    } catch {
-        return { error: "Command result must be serializable JSON data." };
-    }
-    if (Buffer.byteLength(serialized, "utf8") > 4096) {
-        return { error: "Command result is too large." };
-    }
-    return { value: { id: value.id, success: value.success, result } };
+    if (!value.ok) return { value: { id: value.id, ok: false, error: typeof value.error === "string" ? value.error.slice(0, 500) : "The bot could not do that." } };
+    if (!isPlainObject(value.result)) return { error: "A response must include a result object." };
+    return { value: { id: value.id, ok: true, result: value.result } };
 }
